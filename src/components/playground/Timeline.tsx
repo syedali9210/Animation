@@ -320,7 +320,7 @@ export function Timeline({ spec, stage, values, transport, small }: {
                       aria-label={`${label}, at ${t} seconds`}
                       title={label}
                       onClick={(e) => e.detail === 0 && transport.jump(t)}
-                      className="absolute inset-y-0.5 overflow-hidden rounded-lg px-2.5 text-left text-note font-medium text-soft transition-colors bg-fill hover:bg-lifted hover:text-ink aria-[current]:bg-ink aria-[current]:text-bg"
+                      className="absolute inset-y-0.5 overflow-hidden rounded-lg px-2.5 text-left text-note font-medium text-soft transition-colors bg-fill hover:bg-lifted hover:text-ink aria-[current]:bg-chosen aria-[current]:text-on-chosen aria-[current]:shadow-chosen"
                       style={{ left: `${(t / duration) * 100}%`, width: `calc(${((until - t) / duration) * 100}% - 2px)` }}
                     >
                       <span className="block truncate">{label}</span>

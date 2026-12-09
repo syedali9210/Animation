@@ -282,14 +282,18 @@ class OrbSim implements Sim {
 function OrbView({ stage }: { stage: Stage<OrbSim> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const label = useRef<HTMLSpanElement>(null);
+  // The dots are ink, so they read on either theme. Looked up again only when the theme changes.
+  const ink = useRef({ theme: "", color: "" });
   useFrame(stage, () => {
     const c = canvas.current!;
     const g = c.getContext("2d")!;
+    const theme = document.documentElement.dataset.theme ?? "";
+    if (ink.current.theme !== theme) ink.current = { theme, color: getComputedStyle(c).color };
     const S = 400;
     const { t, spin, w, v } = stage.sim;
     const R = S * 0.36, hear = w[1].x, think = w[2].x;
     g.clearRect(0, 0, S, S);
-    g.fillStyle = "#f3f0ea";
+    g.fillStyle = ink.current.color;
     const n = Math.round(v.dots);
     for (let i = 0; i < n; i++) {
       const y0 = 1 - ((i + 0.5) / n) * 2;
@@ -317,7 +321,7 @@ function OrbView({ stage }: { stage: Stage<OrbSim> }) {
         className="piece-focus absolute inset-x-16 inset-y-2 flex flex-col items-center rounded-3xl"
         onClick={click(stage, () => stage.sim.set((stage.sim.mood + 1) % 3))}
       >
-        <canvas ref={canvas} width="400" height="400" aria-hidden className="size-[196px]" />
+        <canvas ref={canvas} width="400" height="400" aria-hidden className="size-[196px] text-ink" />
         <span ref={label} className="-mt-2 text-sm text-soft">Resting</span>
       </button>
       <FingerDot stage={stage} />

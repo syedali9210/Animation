@@ -12,16 +12,33 @@ export const PILL = "surface flex h-11 items-center rounded-full p-1";
 /** Where the back button goes, named for the place, and whether Esc does the same. */
 export interface Back { label: string; onClick: () => void; esc?: boolean }
 
-/** Opens the list of pieces, and away from home, goes home. On a piece, the way back out of it sits underneath. */
-export function Wayfinding({ home, back }: { home: boolean; back?: Back }) {
+const LINK = "press grid size-9 place-items-center rounded-full text-soft hover:bg-fill hover:text-ink";
+
+/**
+ * Opens the list of pieces, goes home, and opens Keyframes, the way I make an animation. Home hides at home;
+ * Keyframes stays and shows it's where you are. On a piece, the way back out of it sits underneath.
+ */
+export function Wayfinding({ home, back, keyframes = true }: { home: boolean; back?: Back; keyframes?: boolean }) {
   const open = useUI((s) => s.sidebar);
+  const here = placeOf(usePathname()).view === "keyframes";
   return (
     <div className="relative shrink-0">
       <div className={`${PILL} pointer-events-auto`}>
         <IconButton label="All pieces" keys="S" expanded={open} sound="none" onClick={() => setUI({ sidebar: !open })}><Icon d={GLYPH.sidebar} size={18} /></IconButton>
         {home && (
-          <Link href="/" aria-label="Home" title="Home" className="press grid size-9 place-items-center rounded-full text-soft hover:bg-fill hover:text-ink">
+          <Link href="/" aria-label="Home" title="Home" className={LINK}>
             <Icon d={GLYPH.home} size={18} />
+          </Link>
+        )}
+        {keyframes && (
+          <Link
+            href="/keyframes"
+            aria-label="Keyframes: how I make an animation"
+            aria-current={here ? "page" : undefined}
+            title="Keyframes"
+            className={`${LINK} aria-[current]:bg-fill aria-[current]:text-ink`}
+          >
+            <Icon d={GLYPH.keyframes} size={18} />
           </Link>
         )}
       </div>
@@ -32,7 +49,9 @@ export function Wayfinding({ home, back }: { home: boolean; back?: Back }) {
           aria-keyshortcuts={back.esc ? "Escape" : undefined}
           title={`Back to ${back.label}${back.esc ? " (Esc)" : ""}`}
           onClick={back.onClick}
-          className="surface press pointer-events-auto absolute left-0 top-full mt-2 flex h-9 max-w-60 items-center gap-1.5 rounded-full pl-2.5 pr-3.5 text-copy text-soft hover:text-ink"
+          // No pill: it's a way out, not a control. The icon sits under the sidebar icon above it, and the whole
+          // 44 px row takes the tap even though only the words show.
+          className="press pointer-events-auto absolute left-0 top-full flex h-11 max-w-60 items-center gap-1.5 rounded-full pl-3.5 pr-3 text-copy text-soft transition-colors hover:text-ink"
         >
           <Icon d={GLYPH.out} size={16} width={2} />
           <span className="truncate">{back.label}</span>

@@ -31,7 +31,7 @@ export function Segmented<T extends string>({ label, options, value, onChange, s
           aria-checked={i === at}
           tabIndex={i === Math.max(at, 0) ? 0 : -1}
           onClick={() => onChange(o.value)}
-          className={`press whitespace-nowrap rounded-full font-medium text-soft hover:text-ink aria-checked:bg-lifted aria-checked:text-ink ${
+          className={`press whitespace-nowrap rounded-full font-medium text-soft hover:text-ink aria-checked:bg-thumb aria-checked:text-ink aria-checked:shadow-chosen ${
             size === "sm" ? "h-7 px-2.5 text-note" : "h-9 px-3.5 text-sm"
           }`}
         >
@@ -42,13 +42,14 @@ export function Segmented<T extends string>({ label, options, value, onChange, s
   );
 }
 
+/** One option on a track. The track is the parent's: a row of these sits on one bg-fill. */
 export function Chip({ children, pressed, onClick }: { children: ReactNode; pressed?: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className="press h-8 whitespace-nowrap rounded-full bg-fill px-3 text-sm font-medium text-soft hover:bg-lifted hover:text-ink aria-pressed:bg-ink aria-pressed:text-bg"
+      className="press h-8 whitespace-nowrap rounded-full px-3 text-sm font-medium text-soft transition-colors hover:text-ink aria-pressed:bg-chosen aria-pressed:text-on-chosen aria-pressed:shadow-chosen"
     >
       {children}
     </button>
@@ -64,7 +65,7 @@ export function Button({ children, onClick, pressed, tone = "soft", className = 
       aria-pressed={pressed}
       onClick={onClick}
       className={`press rounded-full text-sm font-medium ${
-        tone === "strong" ? "h-10 bg-ink px-5 text-bg" : "h-9 bg-fill px-4 text-soft hover:bg-lifted hover:text-ink aria-pressed:bg-ink aria-pressed:text-bg"
+        tone === "strong" ? "h-10 bg-ink px-5 text-bg" : "h-9 bg-fill px-4 text-soft hover:bg-lifted hover:text-ink aria-pressed:bg-chosen aria-pressed:text-on-chosen aria-pressed:shadow-chosen"
       } ${className}`}
     >
       {children}
@@ -129,6 +130,8 @@ export const GLYPH = {
   search: "M11 17.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM16 16l4 4",
   reset: "M5.5 4.5v4.5H10M5.8 9a7.5 7.5 0 1 1-1.2 4.5",
   tracks: "M4 7h9M4 12h16M4 17h6",
+  /** Two keyframes on a track, the first easing into the second: how every animation tool marks a decision. */
+  keyframes: "M8.5 6.5 14 12l-5.5 5.5L3 12ZM14 12h1M18.5 8.5 22 12l-3.5 3.5L15 12Z",
 };
 
 /** Six dots: this thing can be moved. */

@@ -107,7 +107,7 @@ function SwipeView({ stage }: { stage: Stage<SwipeSim> }) {
     const limit = (CW * s.v.threshold) / 100;
     now.current!.style.transform = `translateX(${clamp(s.x.x, -140, 140)}px)`;
     aim.current!.style.transform = `translateX(${land}px)`;
-    aim.current!.style.backgroundColor = Math.abs(s.landing) > limit ? "#f3f0ea" : "#1b1a18";
+    aim.current!.style.backgroundColor = Math.abs(s.landing) > limit ? "var(--color-ink)" : "var(--color-raised)";
     zone.current!.style.transform = `scaleX(${Math.min(limit, 140) / 140})`;
   });
   const onKeyDown = (e: KeyboardEvent) => {

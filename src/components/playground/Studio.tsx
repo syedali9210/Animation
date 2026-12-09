@@ -27,8 +27,10 @@ import { Timeline, TimelineStrip, type Transport } from "./Timeline";
 import { Why } from "./Why";
 
 const GHOST_GAP = 0.05;
-/* The stage is the same dark as the rest of the app, and a step up from it as a figure in the explanation. Motion reads the tokens off the page. */
-const BG = "var(--color-bg)", PANEL = "var(--color-panel)", RAISED = "var(--color-raised)";
+/* The stage is the page itself, light or dark, and a step up from it as a figure in the explanation. Motion reads the tokens off the page. */
+const BG = "var(--color-bg)", PANEL = "var(--color-panel)";
+/* The well of the card it opened out of, which stays a dark screen in either theme. The stage starts as it and becomes the page. */
+const WELL = "#1e1d1a";
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** The stage stays put while the address moves between pieces, so nothing around it reloads. */
@@ -176,7 +178,7 @@ const TOOLS = {
 function nameOf(path: string) {
   const { view, id } = placeOf(path);
   if (id) return specById(id)?.name ?? "Home";
-  return view === "manifesto" ? "Manifesto" : view === "rules" ? "Rules" : "Home";
+  return view === "keyframes" ? "Keyframes" : view === "rules" ? "Rules" : "Home";
 }
 
 function TopBar({ spec, small }: { spec: Spec; small: boolean }) {
@@ -210,7 +212,8 @@ function TopBar({ spec, small }: { spec: Spec; small: boolean }) {
       transition={GLIDE}
     >
       <span className="lights" />
-      <Wayfinding home back={back} />
+      {/* On a phone the bar is full, and Keyframes is one tap away in the list of pieces. */}
+      <Wayfinding home back={back} keyframes={!small} />
       {/* While reading, only the way out, light or dark, and the assistant are left. */}
       <AnimatePresence initial={false} mode="popLayout">
         {!why && (
@@ -488,10 +491,9 @@ function Room({ spec, why: addressed }: { spec: Spec; why: boolean }) {
         <motion.section
           ref={section}
           aria-label="Stage"
-          data-dark
           className="glass absolute inset-x-0 top-0"
           style={{ height: vh }}
-          initial={origin ? { clipPath: hole(origin, 18), backgroundColor: RAISED } : false}
+          initial={origin ? { clipPath: hole(origin, 18), backgroundColor: WELL } : false}
           animate={{ clipPath: hole(view, r ? 20 : 0), backgroundColor: r ? PANEL : BG }}
           transition={glide}
         >

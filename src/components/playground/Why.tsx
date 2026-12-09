@@ -44,7 +44,7 @@ function WrongNumbers({ spec, height, live }: { spec: Spec; height: number; live
   const values = useMemo(() => preset(spec, "villain"), [spec]);
   return (
     <figure className="pt-5">
-      <div data-dark className="relative overflow-hidden rounded-[20px] bg-panel" style={{ height }}>
+      <div className="relative overflow-hidden rounded-[20px] bg-panel" style={{ height }}>
         {live && <LivePiece id={spec.id} values={values} />}
       </div>
       <figcaption className="pt-3 text-sm text-faint">The same piece with every number in the wrong place.</figcaption>
@@ -62,7 +62,7 @@ function Cases({ spec, height, live }: { spec: Spec; height: number; live: boole
   const room = PIECES[spec.id].room, tall = room && room.h > room.w ? 0.72 * room.h : 0;
   return (
     <>
-      <div data-dark className="relative mb-3 overflow-hidden rounded-[20px] bg-panel" style={{ height: Math.max(height, tall) }}>
+      <div className="relative mb-3 overflow-hidden rounded-[20px] bg-panel" style={{ height: Math.max(height, tall) }}>
         {live && <LivePiece id={spec.id} values={values} />}
       </div>
       <div role="radiogroup" aria-label="Edge cases">
@@ -110,7 +110,7 @@ function Curves({ list }: { list: NonNullable<Spec["explainer"]["curves"]> }) {
       <p>
         Every curve here comes from the same chart, asked in the same order. Does it need to move at all? Can a hand catch
         it halfway, or does it have a fixed start and finish? Does it stand for time? Is it changing from one thing into
-        another, arriving, or leaving? <Link href="/manifesto/curve" className={LINK}>See the chart</Link>.
+        another, arriving, or leaving? <Link href="/keyframes/curve" className={LINK}>See the chart</Link>.
       </p>
       <ul className="pt-3">
         {list.map((c) => (
@@ -343,7 +343,7 @@ export function Why({ spec, page, scroller }: {
                     </div>
                     <div>
                       <p className="pb-1 text-faint">The method</p>
-                      <Link href="/manifesto" className={LINK}>How I make an animation</Link>
+                      <Link href="/keyframes" className={LINK}>How I make an animation</Link>
                     </div>
                   </nav>
                 )}

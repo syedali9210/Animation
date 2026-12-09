@@ -1,5 +1,5 @@
 /**
- * How I make an animation, as fourteen decisions in the order they're made. The dial on /manifesto reads them
+ * How I make an animation, as fourteen decisions in the order they're made. The dial on /keyframes reads them
  * clockwise from the top, and the page scrolls through them in the same order.
  */
 

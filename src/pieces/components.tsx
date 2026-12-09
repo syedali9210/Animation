@@ -430,7 +430,7 @@ function GooeyView({ stage }: { stage: Stage<GooeySim> }) {
           <feGaussianBlur ref={blur} in="SourceGraphic" stdDeviation="8" />
           <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" />
         </filter>
-        <g filter={`url(#${id})`} fill="#f3f0ea">
+        <g filter={`url(#${id})`} style={{ fill: "var(--color-ink)" }}>
           <rect x="0" y="0" width="360" height="240" fill="transparent" />
           <circle cx={HUB.x} cy={HUB.y} r="30" />
           {ARMS.map((a, i) => (

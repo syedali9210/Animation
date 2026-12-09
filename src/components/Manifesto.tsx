@@ -15,7 +15,7 @@ const N = ENTRIES.length;
 const STEP = 360 / N;
 const HEADER = 76;
 const pad = (i: number) => String(i + 1).padStart(2, "0");
-const urlFor = (i: number) => (i < 0 ? "/manifesto" : `/manifesto/${ENTRIES[i].id}`);
+const urlFor = (i: number) => (i < 0 ? "/keyframes" : `/keyframes/${ENTRIES[i].id}`);
 const sizeOf = (el: HTMLElement | null): [number, number] => [el?.offsetWidth ?? 0, el?.offsetHeight ?? 0];
 const NAV = `The ${COUNT.toLowerCase()} decisions`;
 
@@ -222,8 +222,8 @@ export function Manifesto({ initial }: { initial?: string }) {
           </svg>
 
           <div ref={title} className="absolute left-0 top-0 text-center">
-            <h1 ref={heading} tabIndex={-1} className="font-serif text-[clamp(26px,3.2vw,36px)] italic leading-[1.1] tracking-[-0.015em] outline-none">How I make an animation</h1>
-            <p className="mx-auto max-w-[30ch] pt-3 text-copy leading-relaxed text-soft">{COUNT} decisions, in the order I make them. Scroll to read them, or pick one.</p>
+            <h1 ref={heading} tabIndex={-1} className="font-serif text-[clamp(26px,3.2vw,36px)] italic leading-[1.1] tracking-[-0.015em] outline-none">Keyframes</h1>
+            <p className="mx-auto max-w-[32ch] pt-3 text-copy leading-relaxed text-soft">How I make an animation: {COUNT.toLowerCase()} decisions, in the order I make them. Scroll to read them, or pick one.</p>
           </div>
 
           <nav aria-label={NAV} aria-hidden={compact || undefined}>

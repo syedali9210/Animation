@@ -20,6 +20,15 @@
   --color-soft: #b8b2a8;
   --color-faint: #918a80;
 
+  /*
+   * What's chosen in a row of pills. Dark: the pill lights up. Light: it's a white pill lifted off a grey track,
+   * the way the system does it. The thumb is the quieter version, for segmented controls inside a panel.
+   */
+  --color-chosen: #f3f0ea;
+  --color-on-chosen: #0b0a09;
+  --color-thumb: #2a2724;
+  --color-track: #151412;
+
   /* Playhead orange. Live values and the active state, nothing else. */
   --color-live: #ff7a3d;
   --color-danger: #d93d42;
@@ -39,6 +48,7 @@
   /* Figures lifted off the page. A screen sits a little higher than a card. In the dark, an edge does what a shadow can't. */
   --shadow-card: 0 18px 40px -26px #000000aa, 0 0 0 1px #ffffff14;
   --shadow-screen: 0 18px 40px -22px #000000cc, 0 0 0 1px #ffffff1a;
+  --shadow-chosen: 0 0 #0000;
 
   --text-note: 13px;
   --text-copy: 15px;
@@ -409,6 +419,16 @@ html[data-glass] .glass {
 .ruler {
   mask-image: linear-gradient(transparent, #000 56px calc(100% - 56px), transparent);
 }
+/* Behind the list, the page fades toward its own color: night in dark, paper in light, so the list always reads. */
+.dim {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-bg) 88%, transparent),
+    color-mix(in srgb, var(--color-bg) 70%, transparent) 36%,
+    color-mix(in srgb, var(--color-bg) 35%, transparent) 64%,
+    transparent
+  );
+}
 
 /* A surface that has been set into something else stops floating. */
 .surface[data-inset] {
@@ -427,6 +447,8 @@ html[data-glass] .glass {
   }
   @media (prefers-contrast: more) {
     .surface { background: var(--color-bg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 50%, transparent); }
+    /* Nothing behind the list of pieces shows through. */
+    .dim { background: var(--color-bg); }
   }
 }
 
@@ -464,6 +486,11 @@ html[data-glass] .glass {
   --card-edge: #1a18160f;
   --shadow-card: 0 18px 40px -26px #1a181655, 0 0 0 1px #1a18160f;
   --shadow-screen: 0 18px 40px -22px #1a181666, 0 0 0 1px #1a18160f;
+  --color-chosen: #ffffff;
+  --color-on-chosen: #1a1816;
+  --color-thumb: #ffffff;
+  --color-track: #ebe9e4;
+  --shadow-chosen: 0 1px 3px #1a181624, 0 0 0 0.5px #1a18161f;
   color-scheme: light;
 }
 .paper {
@@ -487,6 +514,11 @@ html[data-glass] .glass {
   --card: #121110;
   --card-hover: #191816;
   --card-edge: #ffffff0a;
+  --color-chosen: #f3f0ea;
+  --color-on-chosen: #0b0a09;
+  --color-thumb: #2a2724;
+  --color-track: #151412;
+  --shadow-chosen: 0 0 #0000;
   color-scheme: dark;
   color: var(--color-ink);
 }

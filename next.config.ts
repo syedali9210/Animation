@@ -12,11 +12,22 @@ const forMac: NextConfig = process.env.FEEL_MAC
     }
   : {};
 
+/** Keyframes used to be called the manifesto. Old links still land. Plain files can't redirect, so the Mac app goes without. */
+const moved: NextConfig = process.env.FEEL_MAC
+  ? {}
+  : {
+      redirects: async () => [
+        { source: "/manifesto", destination: "/keyframes", permanent: true },
+        { source: "/manifesto/:id", destination: "/keyframes/:id", permanent: true },
+      ],
+    };
+
 const config: NextConfig = {
   // The badge sits on top of the timeline's play button.
   devIndicators: false,
   // The app lives in a folder with a space in its name; pin the root so Next never guesses.
   turbopack: { root: __dirname },
+  ...moved,
   ...forMac,
 };
 

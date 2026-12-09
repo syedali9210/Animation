@@ -66,11 +66,11 @@ export function useUI<T>(pick: (s: UI) => T): T {
 
 /* Where we are. The stage reads its piece from the address, so moving between pieces costs no page load. */
 
-export interface Place { view: "gallery" | "play" | "why" | "rules" | "manifesto"; id: string | null }
+export interface Place { view: "gallery" | "play" | "why" | "rules" | "keyframes"; id: string | null }
 export function placeOf(path: string): Place {
   const [, view, id] = path.split("/");
   if ((view === "play" || view === "why") && id) return { view, id };
-  return { view: view === "rules" || view === "manifesto" ? view : "gallery", id: null };
+  return { view: view === "rules" || view === "keyframes" ? view : "gallery", id: null };
 }
 
 let navigate: (href: string) => void = (href) => window.location.assign(href);

@@ -10,7 +10,7 @@ export const generateStaticParams = () => ENTRIES.map((e) => ({ id: e.id }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const entry = entryById((await params).id);
-  return entry ? { title: `${entry.title} · Manifesto`, description: entry.body[0] } : {};
+  return entry ? { title: `${entry.title} · Keyframes`, description: entry.body[0] } : {};
 }
 
 /** The same page, already scrolled to one decision. */

@@ -35,7 +35,7 @@ function Filter({ value }: { value: string }) {
     (e.currentTarget.children[to] as HTMLElement).focus();
   };
   return (
-    <div role="radiogroup" aria-label="Kind" onKeyDown={onKey} className="no-scrollbar flex max-w-full overflow-x-auto rounded-full bg-panel p-1 ring-1 ring-inset ring-ink/5 max-sm:-mx-1">
+    <div role="radiogroup" aria-label="Kind" onKeyDown={onKey} className="no-scrollbar flex max-w-full overflow-x-auto rounded-full bg-track p-1 ring-1 ring-inset ring-ink/5 max-sm:-mx-1">
       {KINDS.map((kind, i) => (
         <button
           key={kind}
@@ -44,9 +44,9 @@ function Filter({ value }: { value: string }) {
           aria-checked={i === at}
           tabIndex={i === at ? 0 : -1}
           onClick={() => choose(i)}
-          className="press relative h-9 shrink-0 rounded-full px-4 text-sm font-medium text-soft outline-offset-[-2px] hover:text-ink aria-checked:text-bg"
+          className="press relative h-9 shrink-0 rounded-full px-4 text-sm font-medium text-soft outline-offset-[-2px] hover:text-ink aria-checked:text-on-chosen"
         >
-          {i === at && <motion.span layoutId="kind" aria-hidden className="absolute inset-0 rounded-full bg-ink" transition={{ type: "spring", visualDuration: 0.32, bounce: 0.16 }} />}
+          {i === at && <motion.span layoutId="kind" aria-hidden className="absolute inset-0 rounded-full bg-chosen shadow-chosen" transition={{ type: "spring", visualDuration: 0.32, bounce: 0.16 }} />}
           <span className="relative">{kind}</span>
         </button>
       ))}

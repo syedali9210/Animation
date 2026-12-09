@@ -50,7 +50,7 @@ export const startOver = () => set({ log: [], voice: null });
 
 export type Command =
   | { do: "open"; id: string; speed?: number }
-  | { do: "go"; to: "next" | "previous" | "gallery" | "rules" | "manifesto" }
+  | { do: "go"; to: "next" | "previous" | "gallery" | "rules" | "keyframes" }
   | { do: "shelf"; shelf: string }
   | { do: "panel"; panel: "properties" | "code" | "timeline" | "sidebar" | "everything" | "why" | "ask"; on: boolean }
   | { do: "speed"; speed: number }
@@ -110,9 +110,9 @@ async function perform(c: Command): Promise<Outcome> {
       setUI({ why: false, playing: true, ...(c.speed ? { speed: c.speed } : {}) });
       return { text: `${spec.name}. ${spec.tagline}.`, piece: spec.id };
     case "go": {
-      if (c.to === "gallery" || c.to === "rules" || c.to === "manifesto") {
+      if (c.to === "gallery" || c.to === "rules" || c.to === "keyframes") {
         go(c.to === "gallery" ? "/" : `/${c.to}`);
-        return { text: { gallery: "Back in the gallery.", rules: "The six rules.", manifesto: "How I make an animation, in fourteen decisions." }[c.to] };
+        return { text: { gallery: "Back in the gallery.", rules: "The six rules.", keyframes: "How I make an animation, in fourteen decisions." }[c.to] };
       }
       const at = spec ? SPECS.indexOf(spec) : -1;
       const to = SPECS[(at + (c.to === "next" ? 1 : SPECS.length - 1)) % SPECS.length];
@@ -216,7 +216,7 @@ export function understand(text: string): Command | null {
   if (/^(go (to the )?|open the |show me the |show the )?(previous|back|last one)( one| piece)?$/.test(t)) return { do: "go", to: "previous" };
   if (/^(open |show |go to |show me |back to |take me to )?(the )?(gallery|home|all pieces|all the pieces)$/.test(t)) return { do: "go", to: "gallery" };
   if (/^(open |show |go to |show me |what are )(the )?rules$/.test(t)) return { do: "go", to: "rules" };
-  if (/^(open |show |go to |show me |read )?(the )?(manifesto|memo|method)$|^how (do you|does a piece|is a piece) (get )?made\??$/.test(t)) return { do: "go", to: "manifesto" };
+  if (/^(open |show |go to |show me |read )?(the )?(keyframes|manifesto|memo|method)$|^how (do you|does a piece|is a piece) (get )?made\??$/.test(t)) return { do: "go", to: "keyframes" };
   if (/^(why|explain( it| this)?|(the |tell me the )?story)$/.test(t)) return { do: "panel", panel: "why", on: true };
   if (/^(focus|full ?screen|zen)( mode)?$/.test(t)) return { do: "panel", panel: "everything", on: false };
   if ((m = SHOW.exec(t))) return { do: "panel", panel: PANELS[m[4]], on: true };

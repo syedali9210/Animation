@@ -7,7 +7,7 @@ import { setUI } from "@/lib/ui";
 import { Icon } from "@/pieces/kit";
 import { tuning } from "@/specs";
 import type { NumberParam, Param, SelectParam, Spec, Values } from "@/specs/types";
-import { Chip, GLYPH, Grip, IconButton, Segmented, Switch } from "../ui";
+import { Button, Chip, GLYPH, Grip, IconButton, Segmented, Switch } from "../ui";
 import { CurveEditor } from "./Curve";
 
 /** Flashes when something other than your hand changed the value. */
@@ -192,17 +192,20 @@ function Presets({ spec }: { spec: Spec }) {
   const known = is(tuned) || is(badly) || list.some((p) => is(p.values));
   return (
     <div role="group" aria-label="Presets" className="flex flex-wrap items-center gap-1.5">
-      <Chip pressed={is(tuned)} onClick={() => glideTo(spec, tuned)}>Tuned</Chip>
-      <Chip pressed={is(badly)} onClick={() => glideTo(spec, badly)}>Badly tuned</Chip>
-      {list.map((p) => (
-        <div key={p.name} className="flex rounded-full bg-fill">
-          <Chip pressed={is(p.values)} onClick={() => glideTo(spec, p.values)}>{p.name}</Chip>
-          <button type="button" aria-label={`Delete ${p.name}`} onClick={() => remove(p.name)} className="press -ml-1 grid w-8 place-items-center rounded-full text-faint hover:text-ink">
-            <Icon d={GLYPH.close} size={13} width={2.2} />
-          </button>
-        </div>
-      ))}
-      {!known && <Chip onClick={() => add(Object.fromEntries(Object.entries(values).filter(([k]) => k !== "case")))}>Save</Chip>}
+      {/* One track, so the chosen one stands out of it in either theme. */}
+      <div className="flex max-w-full flex-wrap items-center gap-0.5 rounded-well bg-fill p-0.5">
+        <Chip pressed={is(tuned)} onClick={() => glideTo(spec, tuned)}>Tuned</Chip>
+        <Chip pressed={is(badly)} onClick={() => glideTo(spec, badly)}>Badly tuned</Chip>
+        {list.map((p) => (
+          <div key={p.name} className="flex items-center">
+            <Chip pressed={is(p.values)} onClick={() => glideTo(spec, p.values)}>{p.name}</Chip>
+            <button type="button" aria-label={`Delete ${p.name}`} onClick={() => remove(p.name)} className="press grid size-8 place-items-center rounded-full text-faint hover:text-ink">
+              <Icon d={GLYPH.close} size={13} width={2.2} />
+            </button>
+          </div>
+        ))}
+      </div>
+      {!known && <Button onClick={() => add(Object.fromEntries(Object.entries(values).filter(([k]) => k !== "case")))}>Save</Button>}
     </div>
   );
 }

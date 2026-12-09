@@ -45,7 +45,7 @@ function Veil() {
         const filter = `blur(${blur}px)`;
         return <motion.div key={blur} {...fade} className="veil absolute inset-0" style={{ backdropFilter: filter, WebkitBackdropFilter: filter, maskImage: mask, WebkitMaskImage: mask }} />;
       })}
-      <motion.div {...fade} className="absolute inset-0 bg-[linear-gradient(90deg,#0b0a09e0,#0b0a09b3_36%,#0b0a0959_64%,transparent)]" />
+      <motion.div {...fade} className="dim absolute inset-0" />
     </div>
   );
 }
@@ -66,7 +66,7 @@ function Ruler() {
     { href: "/", label: "Home", on: view === "gallery" },
     ...SPECS.map((s, i) => ({ href: `/${view === "why" ? "why" : "play"}/${s.id}`, label: `${String(i + 1).padStart(2, "0")} ${s.name}`, on: s.id === id })),
     { href: "/rules", label: "Rules", on: view === "rules" },
-    { href: "/manifesto", label: "Manifesto", on: view === "manifesto" },
+    { href: "/keyframes", label: "Keyframes", on: view === "keyframes" },
   ], [view, id]);
   const chosen = held ?? rows.findIndex((r) => r.on);
 
