@@ -46,7 +46,7 @@ vec4 shot(vec2 p) {
   float b = dot(eye, ray), h = b * b - 48.45;
   if (h < 0.0) return vec4(0.0);
   float t = -b - sqrt(h), end = -b + sqrt(h), near_ = 9.0, best = t;
-  for (int i = 0; i < 52; i++) {
+  for (int i = ZERO; i < 52; i++) {
     float gap = solid(o + d * t);
     if (gap < near_) {
       near_ = gap;
@@ -67,7 +67,7 @@ vec4 shot(vec2 p) {
   float bead = 0.0;
   if (!top && !foot && u[14] > 0.0) {
     /* It's been in the fridge. */
-    for (int k = 0; k < 2; k++) {
+    for (int k = ZERO; k < 2; k++) {
       float size = k == 0 ? 0.062 : 0.034;
       vec2 g = vec2(around_ * 1.87, at.y) / size + vec2(float(k) * 3.7, float(k) * 1.3), cell = floor(g), f = fract(g) - vec2(0.5);
       float a = hash(cell + vec2(u[6] * 7.0, 2.0)), z = hash(cell * 1.7 + vec2(3.0, u[6]));

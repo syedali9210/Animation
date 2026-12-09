@@ -56,7 +56,7 @@ vec3 wheel(vec2 b) {
   int n = int(i + 0.5);
   float s = clamp(b.y / 0.46, -0.99, 0.99), th = asin(s), z = cos(th), at = u[6 + n] + th / 1.1, smear = min(abs(u[18 + n]) * 0.011, 0.7);
   vec4 w = vec4(0.0);
-  for (int k = 0; k < 9; k++) {
+  for (int k = ZERO; k < 9; k++) {
     float c = at + smear * (float(k) * 0.125 - 0.5), cell = floor(c + 0.5), off = c - cell;
     cell -= 14.0 * floor(cell / 14.0);
     w += face(cell < 10.5 ? cell : abs(cell - 12.0) < 0.5 ? 11.0 + i : 0.0, vec2(x, off * 0.506)) / 9.0;

@@ -36,12 +36,18 @@ export const POSE = 48;
 /** The picture reaches past the piece's own 360 by 240, so nothing is cut off mid-flight. In points. */
 export const PHOTO = { w: 480, h: 440 };
 
+/**
+ * Every loop starts at ZERO, which is always 0, but only once the shader runs. Told the count up front, the DirectX
+ * compiler Chrome uses on Windows writes the body out once per turn, and a clay figure takes many seconds to compile.
+ */
+const ZERO = "#define ZERO min(int(u_res.x), 0)";
 const source = (m: Model) => SHAPES + MODELS[m] + STUDIO;
 
 export const fragment = (m: Model) => `#version 300 es
 precision highp float;
 #define atan2(y, x) atan(y, x)
 uniform vec2 u_res;
+${ZERO}
 uniform float u[${POSE}];
 out vec4 color;
 ${source(m)}
@@ -54,6 +60,7 @@ export const painted = (f: Face) => `#version 300 es
 precision highp float;
 #define atan2(y, x) atan(y, x)
 uniform vec2 u_res;
+${ZERO}
 uniform float u[${POSE}];
 out vec4 color;
 ${FACES[f]}
@@ -63,6 +70,7 @@ export const bent = (l: Lens) => `#version 300 es
 precision highp float;
 #define atan2(y, x) atan(y, x)
 uniform vec2 u_res;
+${ZERO}
 uniform float u[${POSE}];
 uniform sampler2D u_image;
 out vec4 color;
@@ -79,6 +87,7 @@ using namespace metal;
 #define vec2 float2
 #define vec3 float3
 #define vec4 float4
+#define ZERO 0
 ${(Object.keys(MODELS) as Model[]).map((m) => `
 struct Clay_${m} {
   device const float *u;

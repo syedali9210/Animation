@@ -78,7 +78,7 @@ vec4 shot(vec2 p) {
   float b = dot(eye, ray), h = b * b - 34.8;
   if (h < 0.0) return vec4(0.0);
   float t = -b - sqrt(h), end = -b + sqrt(h), near_ = 9.0, best = t;
-  for (int i = 0; i < 64; i++) {
+  for (int i = ZERO; i < 64; i++) {
     float gap = solid(o + d * t);
     if (gap < near_) {
       near_ = gap;

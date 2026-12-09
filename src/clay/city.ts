@@ -15,7 +15,7 @@ vec3 hue(float far) { return mix(vec3(u[2], u[3], u[4]), vec3(u[5], u[6], u[7]),
 /* How far off the route this is, and how far along it. */
 vec2 route(vec2 p) {
   float best = 99.0, at = 0.0, run = 0.0;
-  for (int i = 0; i < 5; i++) {
+  for (int i = ZERO; i < 5; i++) {
     vec2 a = vec2(u[24 + i * 2], u[25 + i * 2]), e = vec2(u[26 + i * 2], u[27 + i * 2]) - a, q = p - a;
     float l = max(length(e), 0.001), k = clamp(dot(q, e) / (l * l), 0.0, 1.0), d = length(q - e * k);
     if (d < best) {
@@ -58,7 +58,7 @@ vec3 scene(vec2 p) {
   vec2 cell = floor(o.xz + d.xz * t);
   vec3 n = vec3(0.0, 1.0, 0.0);
   bool built = false;
-  for (int i = 0; i < 24; i++) {
+  for (int i = ZERO; i < 24; i++) {
     float h = tall(cell);
     vec2 ta = (cell + vec2(0.17) - o.xz) * inv, tb = (cell + vec2(0.83) - o.xz) * inv, t0 = min(ta, tb), t1 = max(ta, tb);
     float roof = (h - o.y) / d.y, side = max(t0.x, t0.y), in_ = max(side, roof);

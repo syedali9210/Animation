@@ -2,7 +2,7 @@
 import { useRef, type ReactNode } from "react";
 import type { Face, Lens } from "@/clay";
 import { LENSES, POSE } from "@/clay";
-import { drawShader } from "@/engine/gl";
+import { drawShader, sharpness } from "@/engine/gl";
 import { useFrame } from "@/engine/hooks";
 import { motion } from "@/engine/spring";
 import type { Stage } from "@/engine/stage";
@@ -128,7 +128,7 @@ export function Painted({ stage, face, w, h, pose, left = 0, top = 0, className 
     const blank = !!off?.();
     ref.current!.style.visibility = blank ? "hidden" : "";
     if (blank) return;
-    const k = fit(ref.current!, w, h, stage.zoom, most);
+    const k = fit(ref.current!, w, h, stage.zoom, most, sharpness());
     pose(u.current, 0.01 / k);
     drawShader(face, ref.current!, 0, { u: u.current });
   });

@@ -59,9 +59,14 @@ vec3 paint(float r, float g, float b) { return pow(vec3(r, g, b) / 255.0, vec3(2
 /** Needs, from the model: `vec2 model(vec3)`, `vec3 skin(vec3, float)`, `float shine(float)`, `vec3 finish(...)`, `LOOK`, `MIDDLE`, `HALF`,
  *  `DENT`, `SHADOW`, `INK`, `FLOOR`. */
 export const STUDIO = `
+/* Four nearby points, in a loop, so the model is written into the shader once rather than four times. */
 vec3 facing(vec3 p) {
-  vec2 e = vec2(0.0014, -0.0014);
-  return normalize(e.xyy * model(p + e.xyy).x + e.yyx * model(p + e.yyx).x + e.yxy * model(p + e.yxy).x + e.xxx * model(p + e.xxx).x);
+  vec3 n = vec3(0.0);
+  for (int i = ZERO; i < 4; i++) {
+    vec3 e = vec3(float(((i + 3) >> 1) & 1), float((i >> 1) & 1), float(i & 1)) * 2.0 - 1.0;
+    n += e * model(p + e * 0.0014).x;
+  }
+  return normalize(n);
 }
 
 /* Where a ray goes in and out of the box everything fits in. */
@@ -76,7 +81,7 @@ float lit(vec3 ro) {
   vec2 box = through(ro, LIGHT);
   if (box.x > box.y || box.y < 0.0) return 1.0;
   float s = 1.0, t = max(box.x, 0.02);
-  for (int i = 0; i < 26; i++) {
+  for (int i = ZERO; i < 26; i++) {
     float h = model(ro + LIGHT * t).x;
     s = min(s, 0.5 + 0.5 * h / (0.16 * t + 0.012));
     if (s < 0.0 || t > box.y) break;
@@ -89,7 +94,7 @@ float lit(vec3 ro) {
 /* How boxed in this spot is. */
 float open(vec3 p, vec3 n) {
   float a = 0.0, w = 1.0;
-  for (int i = 1; i <= 4; i++) {
+  for (int i = ZERO + 1; i <= 4; i++) {
     float h = 0.055 * float(i * i) * 0.55;
     a += (h - model(p + n * h).x) * w / h;
     w *= 0.62;
@@ -143,7 +148,7 @@ vec4 photograph(vec2 at, float px) {
   vec2 box = through(ro, rd);
   if (box.x < box.y) {
     t = box.x;
-    for (int i = 0; i < 84; i++) {
+    for (int i = ZERO; i < 84; i++) {
       vec2 h = model(ro + rd * t);
       float k = h.x / (px * t / AWAY);
       if (k < best) { best = k; near = t; id = h.y; }
@@ -169,12 +174,13 @@ vec4 photograph(vec2 at, float px) {
   return c;
 }
 
-/* With the shutter open a little longer, anything crossing the frame smears. */
+/* With the shutter open a little longer, anything crossing the frame smears. One loop, so the photograph is written once. */
 vec4 exposure(vec2 at, float px) {
-  if (abs(u[39]) < 0.004) return photograph(at, px);
+  bool still = abs(u[39]) < 0.004;
+  int n = still ? 1 : 5;
+  float shake = still ? 0.5 : fract(sin(dot(at, vec2(127.1, 311.7))) * 43758.5453);
   vec4 c = vec4(0.0);
-  float shake = fract(sin(dot(at, vec2(127.1, 311.7))) * 43758.5453);
-  for (int i = 0; i < 8; i++) c += photograph(at + vec2(u[39] * ((float(i) + shake) / 8.0 - 0.5), 0.0), px);
-  return c / 8.0;
+  for (int i = ZERO; i < n; i++) c += photograph(at + vec2(u[39] * ((float(i) + shake) / float(n) - 0.5), 0.0), px);
+  return c / float(n);
 }
 `;

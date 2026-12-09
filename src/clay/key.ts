@@ -30,7 +30,7 @@ vec4 surface(vec2 at) {
   float px = u[1] / u[13], top = side(p, 1.0), z = 1.0, near_ = top;
   /* Down the side of it, until you hit it. */
   bool hit = top < 0.0;
-  for (int i = 1; i <= 16; i++) {
+  for (int i = ZERO + 1; i <= 16; i++) {
     float s = 1.0 - float(i) / 16.0, d = side(p, s);
     near_ = min(near_, d);
     if (hit) continue;
@@ -38,7 +38,7 @@ vec4 surface(vec2 at) {
     if (d > 0.0) continue;
     hit = true;
     float a = s, b = s + 0.0625;
-    for (int k = 0; k < 6; k++) {
+    for (int k = ZERO; k < 6; k++) {
       float m = 0.5 * (a + b);
       if (side(p, m) < 0.0) a = m;
       else b = m;

@@ -60,7 +60,7 @@ float bow(vec3 t) {
   d = smin(d, loop_ * 0.6, 0.03);
 
   /* Four tails, lying where they fell. */
-  for (int i = 0; i < 2; i++) {
+  for (int i = ZERO; i < 2; i++) {
     vec3 v = s;
     v.z *= i == 0 ? 1.0 : -1.0;
     v.xz = spin(v.xz, i == 0 ? 0.5 : 0.85);
@@ -110,7 +110,7 @@ float balloons(vec3 w) {
   v.z -= u[40];
   v /= u[42];
   float d = 1e3;
-  for (int i = 0; i < 3; i++) {
+  for (int i = ZERO; i < 3; i++) {
     int k = 27 + i * 4;
     float full = u[k + 3];
     if (full > 0.02) {

@@ -25,7 +25,7 @@ float noise(vec2 p) {
 }
 float puffs(vec2 p) {
   float n = 0.0, a = 0.5;
-  for (int i = 0; i < 4; i++) {
+  for (int i = ZERO; i < 4; i++) {
     n += a * noise(p);
     p = p * 2.03 + vec2(17.1, 9.2);
     a *= 0.5;

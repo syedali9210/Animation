@@ -1,7 +1,7 @@
 "use client";
 import { useRef, type RefObject } from "react";
 import { PHOTO, POSE, type Model } from "@/clay";
-import { drawShader } from "@/engine/gl";
+import { drawShader, sharpness } from "@/engine/gl";
 import { useFrame } from "@/engine/hooks";
 import { clamp, easeOut, hexToRgb, norm } from "@/engine/math";
 import { motion, Spring } from "@/engine/spring";
@@ -17,8 +17,8 @@ export const GRAVITY = 15;
 export const light = (hex: string) => hexToRgb(hex).map((c) => c ** 2.2);
 
 /** As many pixels as it's shown at, up to a point. */
-export function fit(c: HTMLCanvasElement, w: number, h: number, zoom: number, most = 1400) {
-  const k = Math.min(zoom * Math.min(window.devicePixelRatio || 1, 2), most / w);
+export function fit(c: HTMLCanvasElement, w: number, h: number, zoom: number, most = 1400, sharp = 2) {
+  const k = Math.min(zoom * Math.min(window.devicePixelRatio || 1, sharp), most / w);
   const pw = Math.round(w * k), ph = Math.round(h * k);
   if (c.width !== pw || c.height !== ph) {
     c.width = pw;
@@ -68,7 +68,7 @@ export function Photo({ stage, model, table, pose, off, at: [cx, cy] = [W / 2, H
     const blank = !!off?.();
     c.style.visibility = blank ? "hidden" : "";
     if (blank) return;
-    const k = Math.min(stage.zoom * zoom * Math.min(window.devicePixelRatio || 1, 2), 1680 / PHOTO.w);
+    const k = Math.min(stage.zoom * zoom * sharpness(), 1680 / PHOTO.w);
     const w = Math.round(PHOTO.w * k), h = Math.round(PHOTO.h * k);
     if (c.width !== w || c.height !== h) {
       c.width = w;
@@ -198,7 +198,7 @@ export function Foil({ stage, w, h, dim = 0, read }: {
   useFrame(stage, () => {
     const s = read(), c = ref.current!;
     if (s.off || stage.outside) return;
-    const k = Math.min(stage.zoom * Math.min(window.devicePixelRatio || 1, 2), 3);
+    const k = Math.min(stage.zoom * sharpness(), 3);
     if (c.width !== Math.round(w * k)) {
       c.width = Math.round(w * k);
       c.height = Math.round(h * k);

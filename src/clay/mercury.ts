@@ -62,7 +62,7 @@ float metal_(vec2 p) {
   p += 0.011 * vec2(sin(p.y * 3.0 + u[0] * 1.4), sin(p.x * 3.4 + u[0] * 1.1));
   float d = u[2] * play(p) + u[3] * pause_(p) + u[4] * heart(p) + u[5] * star(p);
   d = mix(d, length(p) - 0.54, u[6]);
-  for (int i = 0; i < 6; i++) {
+  for (int i = ZERO; i < 6; i++) {
     float r = u[22 + i * 3];
     if (r > 0.001) d = together(d, length(p - vec2(u[20 + i * 3], u[21 + i * 3])) - r, u[19]);
   }
@@ -100,7 +100,7 @@ vec4 surface(vec2 uv) {
 
   /* Which way the surface faces, felt out over a little area so nothing has a crease. */
   vec2 g = vec2(0.0);
-  for (int i = 0; i < 8; i++) {
+  for (int i = ZERO; i < 8; i++) {
     float a = float(i) * 0.785398 + 0.2;
     vec2 o = vec2(cos(a), sin(a));
     g += o * (rise(p + o * 0.035) / 0.035 + rise(p + o * 0.09) / 0.09);

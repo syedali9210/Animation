@@ -111,7 +111,7 @@ vec4 surface(vec2 uv) {
     at.y = 2.0 * bar - p.y;
     faint = 0.34 * exp((p.y - bar) * 13.0);
   }
-  for (int i = 0; i < 6; i++) {
+  for (int i = ZERO; i < 6; i++) {
     int k = 8 + i * 6;
     if (u[k + 1] < 0.004) continue;
     vec2 q = turn(at - vec2(u[k], u[4] + u[7]), -u[k + 5]);

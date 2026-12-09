@@ -4,66 +4,131 @@ import { FRAG, VERT, type ShaderId } from "./shaders";
 /**
  * Browsers cap live WebGL contexts, so every shader on the page shares this one.
  * It draws off screen, then the result is copied to the card's own 2D canvas.
+ *
+ * Compiling a shader can take seconds on Windows, where Chrome hands it to DirectX, and the page can't move while
+ * it waits. So shaders compile in the background, and a card shows nothing until its shader is ready, then fades in.
+ * A card is drawn again only when something it's drawn from has changed.
  */
 type Uniforms = Record<string, number | readonly number[] | Float32Array>;
 interface Program {
   prog: WebGLProgram;
+  frag: WebGLShader;
+  state: "compiling" | "ready" | "broken";
   loc: Map<string, WebGLUniformLocation | null>;
 }
 
 let canvas: HTMLCanvasElement | null = null;
 let gl: WebGL2RenderingContext | null = null;
 let failed = false;
+/** Lets the graphics card compile while the page keeps going. Most browsers have it. */
+let background: KHR_parallel_shader_compile | null = null;
+let vertex: WebGLShader | null = null;
+/** Without it, compiling blocks, so it's one shader a frame at most. */
+let lastBlocked = 0;
 type Id = ShaderId | Model | Face | Lens;
 const programs = new Map<Id, Program>();
 const sourceOf = (id: Id) =>
   id in MODELS ? fragment(id as Model) : id in FACES ? painted(id as Face) : id in LENSES ? bent(id as Lens) : FRAG[id as ShaderId];
 /** Pictures already on the graphics card, and which version of each. */
 let pictures = new WeakMap<HTMLCanvasElement, { texture: WebGLTexture; version: string }>();
+/** What each card was last drawn from. */
+const drawn = new WeakMap<HTMLCanvasElement, { id: Id; picture: string; values: number[] }>();
+/** Cards that asked to be drawn before their shader was ready. */
+const waiting = new WeakSet<HTMLCanvasElement>();
+
+/**
+ * How many pixels to the point a shader draws at. Retina screens get 1.5, not 2: the clay and the surfaces are soft
+ * anyway, and it's close to half the work. Anything with words on it asks for 2.
+ */
+export const sharpness = (most = 1.5) => Math.min(window.devicePixelRatio || 1, most);
 
 function context() {
   if (gl || failed) return gl;
   canvas = document.createElement("canvas");
   gl = canvas.getContext("webgl2", { premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" });
   failed = !gl;
+  background = gl?.getExtension("KHR_parallel_shader_compile") ?? null;
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     programs.clear();
     pictures = new WeakMap();
+    vertex = null;
     gl = null;
   });
   return gl;
 }
 
-function program(g: WebGL2RenderingContext, id: Id) {
-  const found = programs.get(id);
-  if (found) return found;
-  const prog = g.createProgram()!;
-  for (const [type, src] of [[g.VERTEX_SHADER, VERT], [g.FRAGMENT_SHADER, sourceOf(id)]] as const) {
-    const s = g.createShader(type)!;
-    g.shaderSource(s, src);
-    g.compileShader(s);
-    if (!g.getShaderParameter(s, g.COMPILE_STATUS)) console.error(`${id} shader:`, g.getShaderInfoLog(s));
-    g.attachShader(prog, s);
-  }
-  g.linkProgram(prog);
-  const p = { prog, loc: new Map() };
-  programs.set(id, p);
-  return p;
+function compile(g: WebGL2RenderingContext, type: GLenum, source: string) {
+  const s = g.createShader(type)!;
+  g.shaderSource(s, source);
+  g.compileShader(s);
+  return s;
 }
 
-/** Returns false when WebGL2 is unavailable, so the view can show its fallback. */
+/** Starts compiling. Asking whether it worked before it's done would stop the page until it is, so nothing asks yet. */
+function start(g: WebGL2RenderingContext, id: Id): Program {
+  vertex ??= compile(g, g.VERTEX_SHADER, VERT);
+  const frag = compile(g, g.FRAGMENT_SHADER, sourceOf(id));
+  const prog = g.createProgram()!;
+  g.attachShader(prog, vertex);
+  g.attachShader(prog, frag);
+  g.linkProgram(prog);
+  return { prog, frag, state: "compiling", loc: new Map() };
+}
+
+/** The program, once it can draw. */
+function program(g: WebGL2RenderingContext, id: Id) {
+  let p = programs.get(id);
+  if (!p) {
+    if (!background && performance.now() - lastBlocked < 16) return null;
+    programs.set(id, (p = start(g, id)));
+  }
+  if (p.state === "compiling" && (!background || g.getProgramParameter(p.prog, background.COMPLETION_STATUS_KHR))) {
+    const linked = g.getProgramParameter(p.prog, g.LINK_STATUS);
+    p.state = linked ? "ready" : "broken";
+    if (!linked) console.error(`${id} shader:`, g.getShaderInfoLog(p.frag) || g.getProgramInfoLog(p.prog));
+    if (!background) lastBlocked = performance.now();
+  }
+  return p.state === "compiling" ? null : p;
+}
+
+/** Close enough that nobody could see the difference. */
+const NEAR = 1e-4;
+const now: number[] = [];
+
+/** True when the card already shows exactly this. Otherwise it's remembered as what the card is about to show. */
+function unchanged(target: HTMLCanvasElement, id: Id, time: number, uniforms: Uniforms, picture: string) {
+  now.length = 0;
+  now.push(target.width, target.height, time);
+  for (const v of Object.values(uniforms)) {
+    if (typeof v === "number") now.push(v);
+    else for (let i = 0; i < v.length; i++) now.push(v[i]);
+  }
+  const last = drawn.get(target);
+  if (last && last.id === id && last.picture === picture && last.values.length === now.length && last.values.every((x, i) => Math.abs(x - now[i]) < NEAR)) return true;
+  drawn.set(target, { id, picture, values: now.slice() });
+  return false;
+}
+
+/** Returns false when WebGL2 is unavailable or the shader is broken, so the view can show its fallback. */
 export function drawShader(id: Id, target: HTMLCanvasElement, time: number, uniforms: Uniforms, image?: HTMLCanvasElement) {
   const g = context();
   const out = target.getContext("2d");
   if (!g || !canvas || !out) return false;
   const w = target.width, h = target.height;
   if (!w || !h) return true;
+  const p = program(g, id);
+  if (!p) {
+    waiting.add(target);
+    return true;
+  }
+  if (p.state === "broken") return false;
+  const version = image ? `${image.width} ${image.height} ${image.dataset.version}` : "";
+  if (unchanged(target, id, time, uniforms, version)) return true;
   if (canvas.width < w || canvas.height < h) {
     canvas.width = Math.max(canvas.width, w);
     canvas.height = Math.max(canvas.height, h);
   }
-  const p = program(g, id);
   const loc = (n: string) => {
     if (!p.loc.has(n)) p.loc.set(n, g.getUniformLocation(p.prog, n));
     return p.loc.get(n)!;
@@ -81,7 +146,6 @@ export function drawShader(id: Id, target: HTMLCanvasElement, time: number, unif
     else g.uniform3f(loc(k), v[0], v[1], v[2]);
   }
   if (image) {
-    const version = `${image.width} ${image.height} ${image.dataset.version}`;
     const had = pictures.get(image);
     const texture = had?.texture ?? g.createTexture()!;
     g.bindTexture(g.TEXTURE_2D, texture);
@@ -97,5 +161,10 @@ export function drawShader(id: Id, target: HTMLCanvasElement, time: number, unif
   g.drawArrays(g.TRIANGLES, 0, 3);
   out.clearRect(0, 0, w, h);
   out.drawImage(canvas, 0, canvas.height - h, w, h, 0, 0, w, h);
+  // It was left empty while the shader compiled. Ease it in rather than have it pop.
+  if (waiting.has(target)) {
+    waiting.delete(target);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) target.animate({ opacity: [0, 1] }, { duration: 180, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+  }
   return true;
 }

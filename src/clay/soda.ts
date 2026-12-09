@@ -52,7 +52,7 @@ vec4 surface(vec2 uv) {
   /* And rings, going out, the shape of the thing that made them. */
   if (u[23] > 0.002) {
     float way = far - 0.04 * teeth, rings = 0.0;
-    for (int i = 0; i < 4; i++) {
+    for (int i = ZERO; i < 4; i++) {
       float at = u[22] - float(i) * 0.55;
       if (at > 0.0) rings += smoothstep(at + u[1], at - u[1], way) * (0.25 + 0.75 * smoothstep(at - 0.7, at, way)) * smoothstep(5.5, 0.4, at) * (1.0 - float(i) * 0.2);
     }

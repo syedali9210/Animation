@@ -1,7 +1,7 @@
 "use client";
 import { useRef } from "react";
 import { POSE } from "@/clay";
-import { drawShader } from "@/engine/gl";
+import { drawShader, sharpness } from "@/engine/gl";
 import { useFrame } from "@/engine/hooks";
 import { clamp, easeInOut, lerp } from "@/engine/math";
 import { motion, Spring } from "@/engine/spring";
@@ -164,7 +164,7 @@ function MercuryView({ stage }: { stage: Stage<MercurySim> }) {
     all.current!.classList.toggle("handed-over", stage.outside);
     button.current!.setAttribute("aria-label", `${ICONS[stage.sim.at]}. Press to change it, or pull some off.`);
     if (stage.outside) return;
-    const k = fit(ref.current!, POOL, POOL, stage.zoom);
+    const k = fit(ref.current!, POOL, POOL, stage.zoom, undefined, sharpness());
     const p = u.current;
     stage.sim.pose(p, 0.01 / k);
     p.set([l.x, l.y], 17);

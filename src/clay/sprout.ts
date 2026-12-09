@@ -57,7 +57,7 @@ vec2 model(vec3 w) {
     d = smax(d, -0.16 - c.y, 0.09) * u[17] * 0.85 * min(u[18], 1.0);
     o = vec2(d, 7.0);
   }
-  for (int i = 0; i < 3; i++) {
+  for (int i = ZERO; i < 3; i++) {
     float y = u[19 + i];
     if (y > 0.0) {
       vec3 q = w - vec3(0.17 * (float(i) - 1.0), y, 0.12 - 0.07 * float(i));
@@ -95,7 +95,7 @@ vec2 model(vec3 w) {
     vec3 g = upright(p);
     float h = tall();
     float d = pill(g, vec3(0.0, -0.06, 0.0), vec3(0.0, h - 0.02, 0.0), 0.05 - 0.012 * clamp(g.y / h, 0.0, 1.0));
-    for (int i = 0; i < 2; i++) {
+    for (int i = ZERO; i < 2; i++) {
       float side = i == 0 ? 1.0 : -1.0, size = u[12 + i];
       if (size > 0.02) {
         vec3 l = g - vec3(0.0, h * (i == 0 ? 0.36 : 0.58), 0.0);
