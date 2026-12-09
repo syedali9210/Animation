@@ -1,0 +1,15 @@
+node_modules
+.next
+.env*.local
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+mac/Web
+mac/build
+
+# The web version only. These stay on this Mac.
+/mac
+/pitch
+/linkedin
+/SKILLS.md
+/.claude

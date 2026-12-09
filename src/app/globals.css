@@ -1,0 +1,507 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-transparent: transparent;
+
+  /* Near-black, a little warm. Four steps of surface, three of text. */
+  --color-bg: #0b0a09;
+  --color-panel: #151412;
+  /* What floats over the stage. */
+  --color-surface: #171614;
+  --color-raised: #1d1b19;
+  --color-lifted: #2a2724;
+  --color-line: #2f2c28;
+  /* A quiet step up from whatever is underneath. */
+  --color-fill: #ffffff0f;
+  --color-ink: #f3f0ea;
+  --color-soft: #b8b2a8;
+  --color-faint: #918a80;
+
+  /* Playhead orange. Live values and the active state, nothing else. */
+  --color-live: #ff7a3d;
+  --color-danger: #d93d42;
+  --color-string: #b3c2a5;
+
+  /* The sea in Distortion waves: deep, swell, light on top. */
+  --color-dusk: #1c2146;
+  --color-swell: #4f7dff;
+  --color-glint: #ffc2a3;
+
+  /* A card, the well set 12px inside it, and a tab set 4px inside a well. */
+  --radius-panel: 24px;
+  --radius-card: 30px;
+  --radius-well: 18px;
+  --radius-tab: 14px;
+
+  /* Figures lifted off the page. A screen sits a little higher than a card. In the dark, an edge does what a shadow can't. */
+  --shadow-card: 0 18px 40px -26px #000000aa, 0 0 0 1px #ffffff14;
+  --shadow-screen: 0 18px 40px -22px #000000cc, 0 0 0 1px #ffffff1a;
+
+  --text-note: 13px;
+  --text-copy: 15px;
+  --text-lead: 17px;
+  --text-title: 26px;
+  --tracking-display: -0.035em;
+  --tracking-snug: -0.01em;
+
+  --container-column: 680px;
+  --container-wide: 920px;
+  --container-page: 1400px;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-wrap: pretty;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  button, [role="slider"], [role="switch"] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: #ff7a3d55;
+  }
+}
+
+/* Pieces sit on many backgrounds, so their ring always has a gap. */
+.piece-focus:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 4px;
+}
+
+/* For a piece cut out with clip-path, where an outline would be cut off too. */
+.clip-focus:has(:focus-visible) {
+  filter: drop-shadow(2px 0 var(--color-ink)) drop-shadow(-2px 0 var(--color-ink)) drop-shadow(0 2px var(--color-ink)) drop-shadow(0 -2px var(--color-ink));
+}
+
+/* A ring cut out of a box: everything, minus the inside. */
+.beam-ring {
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.shimmer-text {
+  color: var(--color-soft);
+}
+.shimmer-text[data-on="true"] {
+  background: linear-gradient(90deg, var(--color-faint) 38%, var(--color-ink) 50%, var(--color-faint) 62%) 0 0 / 260% 100%;
+  background-clip: text;
+  color: transparent;
+}
+/* Paper doesn't print backgrounds, and the words are painted with one. */
+@media print {
+  .shimmer-text[data-on="true"] {
+    background: none;
+    color: var(--color-soft);
+  }
+}
+
+/* A value you drag: the whole bar is the control, and a real range input lies on top of it. */
+.bar-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+/* A color swatch you can click. */
+.swatch {
+  appearance: none;
+  width: 40px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.swatch::-webkit-color-swatch {
+  border: 1px solid color-mix(in srgb, var(--color-ink) 15%, transparent);
+  border-radius: 8px;
+}
+.swatch::-moz-color-swatch {
+  border: 1px solid color-mix(in srgb, var(--color-ink) 15%, transparent);
+  border-radius: 8px;
+}
+
+/* A value that the agent, or a preset, just changed. */
+@keyframes flash {
+  from { background: #ff7a3d66; }
+}
+.flash {
+  animation: flash 900ms var(--ease-out);
+}
+
+/* Thinking: two lines of an answer that hasn't arrived, lit from inside. */
+@keyframes dream {
+  to { background-position: -300% 0; }
+}
+.dream i {
+  display: block;
+  width: 72%;
+  height: 12px;
+  margin-block: 8px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #ff8a4c, #ff5c9a, #a46bff, #4f9dff, #57d8e8, #ff8a4c) 0 0 / 300% 100%;
+  opacity: 0.8;
+  animation: dream 2.4s linear infinite;
+}
+.dream i:last-child {
+  width: 44%;
+  animation-delay: -0.5s;
+}
+
+/* Where the next figure goes. */
+@keyframes caret {
+  from { opacity: 1; }
+  54% { opacity: 0; }
+}
+
+/* A word of an answer, arriving. */
+@keyframes word {
+  from { opacity: 0; filter: blur(6px); translate: 0 4px; }
+}
+.word {
+  display: inline-block;
+  animation: word 420ms var(--ease-out) backwards;
+}
+
+/* Chrome stays still. Buttons only acknowledge the press. */
+.press {
+  transition: scale 120ms var(--ease-out), background-color 120ms, color 120ms;
+}
+.press:active {
+  scale: 0.97;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Backdrops for the stage. */
+.backdrop-editor {
+  background:
+    linear-gradient(#ffffff0a 1px, transparent 1px) 50% 50% / 100% 33.333%,
+    linear-gradient(90deg, #ffffff0a 1px, transparent 1px) 50% 50% / 33.333% 100%,
+    radial-gradient(#ffffff12 1px, transparent 1.5px) 50% 50% / 24px 24px;
+}
+
+@layer components {
+  /* Everything that floats over the stage is made of this. */
+  .surface {
+    background: color-mix(in srgb, var(--color-surface) 95%, transparent);
+    backdrop-filter: blur(24px) saturate(140%);
+    box-shadow: var(--float);
+  }
+}
+
+/* Text dissolves where it slides under something. */
+.fade-b {
+  mask-image: linear-gradient(#000 calc(100% - 20px), transparent);
+}
+.fade-y {
+  mask-image: linear-gradient(transparent, #000 20px calc(100% - 20px), transparent);
+}
+
+/* The assistant: four colors turning inside a drop of glass. */
+@property --turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes turn {
+  to { --turn: 360deg; }
+}
+.orb {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: conic-gradient(from var(--turn) at 50% 50%, #ff8a4c, #ff5c9a, #a46bff, #4f9dff, #57d8e8, #ff8a4c);
+  animation: turn 7s linear infinite;
+}
+.orb::before,
+.orb::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.orb::before {
+  inset: 16%;
+  background: radial-gradient(circle at 40% 35%, #ffffffe6, #ffffff59 34%, #17161466 72%);
+  filter: blur(3px);
+}
+.orb::after {
+  inset: 0;
+  box-shadow: inset 0 1px 2px #ffffff99, inset 0 -3px 6px #00000059;
+}
+.orb[data-busy="true"] {
+  animation-duration: 1.6s;
+}
+
+/* The bar you ask in catches some of the orb's light. */
+.ask-bar {
+  background:
+    radial-gradient(120px 70px at 12px 110%, #4f9dff2e, transparent),
+    radial-gradient(150px 80px at 70px -30%, #ff5c9a24, transparent);
+}
+
+/* Light around the edge of something that is listening or thinking. */
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+}
+.glow[data-on="true"] {
+  opacity: 1;
+}
+.glow::before,
+.glow::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--turn) at 50% 50%, #ff8a4c, #ff5c9a, #a46bff, #4f9dff, #57d8e8, #ffc46b, #ff8a4c);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.glow[data-on="true"]::before,
+.glow[data-on="true"]::after {
+  animation: turn 3.2s linear infinite;
+}
+.glow::after {
+  inset: -3px;
+  padding: 7px;
+  filter: blur(9px);
+  opacity: 0.8;
+}
+.glow-window {
+  position: fixed;
+  z-index: 60;
+}
+.glow-window::after {
+  inset: -14px;
+  padding: 34px;
+  filter: blur(26px);
+}
+
+/* In the Mac app the window's own buttons sit top left, so the page makes room. */
+.lights {
+  display: none;
+}
+html[data-native="mac"] .lights {
+  display: block;
+  width: 68px;
+  flex-shrink: 0;
+}
+html[data-native] body {
+  cursor: default;
+  user-select: none;
+}
+html[data-native] {
+  overscroll-behavior: none;
+}
+html[data-native] :is(a, img) {
+  -webkit-user-drag: none;
+}
+html[data-native] :is(pre, input, textarea, .copyable) {
+  user-select: text;
+}
+
+/* Where the Mac app draws something itself, the page gets out of the way. */
+html[data-glass],
+html[data-glass] body,
+html[data-glass] .glass {
+  background: transparent !important;
+}
+
+/* All that's left of it is what you press. */
+.handed-over,
+.handed-over button > * {
+  visibility: hidden;
+}
+.handed-over button {
+  visibility: visible;
+  background: transparent !important;
+  color: transparent !important;
+}
+
+/* A card at home. The whole of it opens the piece, except the parts of the piece you can work. */
+.card {
+  border-radius: var(--radius-panel);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--card-edge), inset 0 1px 0 var(--card-edge);
+  transition: background-color 200ms, scale 200ms var(--ease-out);
+}
+.card:active:not(:has(.well :active)) {
+  scale: 0.985;
+}
+/* Set into the card, and lit along the edge nearest you. */
+.well {
+  background: linear-gradient(#1a1917, #21201d);
+}
+.well::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffff0a, inset 0 -1px 0 #ffffff1f, inset 0 10px 18px -12px #00000059;
+}
+@media (hover: hover) {
+  .card:hover {
+    background: var(--card-hover);
+  }
+}
+.well,
+.well [data-box] {
+  pointer-events: none;
+}
+.well :is(button, a, input, [role="switch"], [role="slider"], [tabindex]) {
+  pointer-events: auto;
+}
+
+/* Whatever scrolls up under the top bar goes dark before it gets there. */
+.under-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(color-mix(in srgb, var(--color-bg) 80%, transparent), transparent);
+  pointer-events: none;
+}
+
+/* The list of pieces slides out of focus at both ends. */
+.ruler {
+  mask-image: linear-gradient(transparent, #000 56px calc(100% - 56px), transparent);
+}
+
+/* A surface that has been set into something else stops floating. */
+.surface[data-inset] {
+  transition: background-color 300ms, box-shadow 300ms;
+}
+.surface[data-inset="true"] {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+@layer components {
+  @media (prefers-reduced-transparency: reduce) {
+    .surface { background: var(--color-surface); backdrop-filter: none; }
+    .veil { backdrop-filter: none !important; background: var(--color-bg); }
+  }
+  @media (prefers-contrast: more) {
+    .surface { background: var(--color-bg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 50%, transparent); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash { animation-duration: 1ms; }
+  .word, .dream i { animation: none; }
+  .press:active { scale: 1; }
+  .orb, .glow::before, .glow::after { animation: none !important; }
+}
+
+/* What a surface is made of besides its colors: the edge that catches the light, and the shadow it throws. */
+:root {
+  --float: 0 0 0 1px #ffffff14, 0 24px 64px -16px #000000cc, 0 6px 18px -6px #00000080;
+  --card: #121110;
+  --card-hover: #191816;
+  --card-edge: #ffffff0a;
+}
+
+/* Light: the same tokens, printed on paper. The script in the layout sets data-theme before anything is drawn. */
+:root[data-theme="light"] {
+  --color-bg: #f6f5f2;
+  --color-panel: #ffffff;
+  --color-surface: #ffffff;
+  --color-raised: #efede9;
+  --color-lifted: #e5e2dc;
+  --color-line: #e2dfd8;
+  --color-fill: #1a18160d;
+  --color-ink: #1a1816;
+  --color-soft: #4d4943;
+  --color-faint: #6f6a63;
+  --color-live: #c2410c;
+  --float: 0 0 0 1px #1a18160f, 0 10px 30px -14px #1a181633, 0 2px 6px -2px #1a18161a;
+  --card: #ffffff;
+  --card-hover: #fbfaf8;
+  --card-edge: #1a18160f;
+  --shadow-card: 0 18px 40px -26px #1a181655, 0 0 0 1px #1a18160f;
+  --shadow-screen: 0 18px 40px -22px #1a181666, 0 0 0 1px #1a18160f;
+  color-scheme: light;
+}
+.paper {
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+/* A screen set into the page is still a dark screen: the pieces were made for one. */
+:root[data-theme="light"] [data-dark] {
+  --color-bg: #0b0a09;
+  --color-panel: #151412;
+  --color-surface: #171614;
+  --color-raised: #1d1b19;
+  --color-lifted: #2a2724;
+  --color-line: #2f2c28;
+  --color-fill: #ffffff0f;
+  --color-ink: #f3f0ea;
+  --color-soft: #b8b2a8;
+  --color-faint: #918a80;
+  --color-live: #ff7a3d;
+  --float: 0 0 0 1px #ffffff14, 0 24px 64px -16px #000000cc, 0 6px 18px -6px #00000080;
+  --card: #121110;
+  --card-hover: #191816;
+  --card-edge: #ffffff0a;
+  color-scheme: dark;
+  color: var(--color-ink);
+}
+
+/* Switching fades the whole page across, and only that: nothing in it moves. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-out);
+}
+/* setTheme skips the fade already when less motion is asked for. This catches anything else that starts one. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
