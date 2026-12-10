@@ -8,7 +8,7 @@ const forMac: NextConfig = process.env.FEEL_MAC
       // Routes that need a server are .ts files. Pages, and routes that are only data, are .tsx.
       pageExtensions: ["tsx"],
       // The app answers the assistant itself, so it always has one.
-      env: { NEXT_PUBLIC_FEEL_AI: "on" },
+      env: { NEXT_PUBLIC_FEEL_AI: "on", NEXT_PUBLIC_FEEL_MAC: "on" },
     }
   : {};
 
