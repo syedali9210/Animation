@@ -131,14 +131,23 @@ export function shaderReady(id: Id): Promise<boolean> {
  * What a card shows when its shader can't run: a soft gradient in the card's own colors, or a quiet grey without
  * them. Better than a black box, and it says so on the canvas for anyone inspecting it.
  */
+/** Sky and ground for each film scene, so a filmstrip still reads as five different shots. */
+const SCENES: Record<number, [string, string]> = {
+  0: ["#f2a067", "#2f5d7c"], // Coast
+  1: ["#a9c98a", "#3f6b3a"], // Hills
+  2: ["#7a8594", "#2b313a"], // Rain
+  3: ["#d9a46a", "#4a3b33"], // Road
+  4: ["#26306a", "#07081a"], // Stars
+};
 function fallback(target: HTMLCanvasElement, out: CanvasRenderingContext2D, uniforms: Uniforms) {
   const w = target.width, h = target.height;
   if (!w || !h) return;
   const rgb = (v: Uniforms[string] | undefined, or: string) =>
     Array.isArray(v) && v.length === 3 ? `rgb(${v.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255)).join(" ")})` : or;
-  const fill = out.createLinearGradient(0, 0, w, h);
-  fill.addColorStop(0, rgb(uniforms.u_colorA, "#2b2b30"));
-  fill.addColorStop(1, rgb(uniforms.u_colorB, "#141416"));
+  const scene = typeof uniforms.u_scene === "number" ? SCENES[Math.round(uniforms.u_scene)] : undefined;
+  const fill = scene ? out.createLinearGradient(0, 0, 0, h) : out.createLinearGradient(0, 0, w, h);
+  fill.addColorStop(0, scene?.[0] ?? rgb(uniforms.u_colorA, "#3a3a40"));
+  fill.addColorStop(1, scene?.[1] ?? rgb(uniforms.u_colorB, "#1a1a1d"));
   out.fillStyle = fill;
   out.fillRect(0, 0, w, h);
   target.dataset.shader = "fallback";
