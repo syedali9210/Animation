@@ -5,7 +5,7 @@ import type { Spec } from "./types";
 
 /** The smallest component that runs a fragment shader. Printed under each shader's code. */
 const RUNNER = dedent(`
-  import { useEffect, useRef } from "react";
+  import { useEffect, useRef, useState, type ReactNode } from "react";
 
   const vert = \`#version 300 es
   out vec2 uv;
@@ -15,34 +15,74 @@ const RUNNER = dedent(`
     gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
   }\`;
 
-  export function Shader({ frag, width, height }: { frag: string; width: number; height: number }) {
+  function compile(gl: WebGL2RenderingContext, type: number, src: string) {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, src);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? "compile failed");
+    return shader;
+  }
+
+  // No WebGL2, a shader that won't compile, or a GPU that drops the context all show the fallback, not a black box.
+  export function Shader({ frag, width, height, fallback }: { frag: string; width: number; height: number; fallback?: ReactNode }) {
     const ref = useRef<HTMLCanvasElement>(null);
+    const [failed, setFailed] = useState(false);
 
     useEffect(() => {
-      const gl = ref.current!.getContext("webgl2");
-      if (!gl) return;
-      const program = gl.createProgram()!;
-      for (const [type, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const) {
-        const shader = gl.createShader(type)!;
-        gl.shaderSource(shader, src);
-        gl.compileShader(shader);
-        gl.attachShader(program, shader);
-      }
-      gl.linkProgram(program);
-      gl.useProgram(program);
-      gl.uniform2f(gl.getUniformLocation(program, "u_res"), width, height);
-      const time = gl.getUniformLocation(program, "u_t");
-      let raf = 0;
-      const draw = (now: number) => {
-        gl.uniform1f(time, now / 1000);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        raf = requestAnimationFrame(draw);
+      const canvas = ref.current!;
+      const gl = canvas.getContext("webgl2");
+      if (!gl) return setFailed(true);
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let raf = 0, time: WebGLUniformLocation | null = null;
+
+      const setup = () => {
+        try {
+          const program = gl.createProgram()!;
+          gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, vert));
+          gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, frag));
+          gl.linkProgram(program);
+          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "link failed");
+          const scale = Math.min(devicePixelRatio, 2);
+          canvas.width = width * scale;
+          canvas.height = height * scale;
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          gl.useProgram(program);
+          gl.uniform2f(gl.getUniformLocation(program, "u_res"), canvas.width, canvas.height);
+          time = gl.getUniformLocation(program, "u_t");
+          setFailed(false);
+          raf = requestAnimationFrame(draw);
+        } catch (error) {
+          console.error(error);
+          setFailed(true);
+        }
       };
-      raf = requestAnimationFrame(draw);
-      return () => cancelAnimationFrame(raf);
+      // Reduced Motion gets one frame, not a loop.
+      const draw = (now: number) => {
+        gl.uniform1f(time, still ? 0 : now / 1000);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!still) raf = requestAnimationFrame(draw);
+      };
+      const lost = (e: Event) => {
+        e.preventDefault(); // Asks for the context back.
+        cancelAnimationFrame(raf);
+        setFailed(true);
+      };
+      canvas.addEventListener("webglcontextlost", lost);
+      canvas.addEventListener("webglcontextrestored", setup);
+      setup();
+      return () => {
+        cancelAnimationFrame(raf);
+        canvas.removeEventListener("webglcontextlost", lost);
+        canvas.removeEventListener("webglcontextrestored", setup);
+      };
     }, [frag, width, height]);
 
-    return <canvas ref={ref} width={width} height={height} />;
+    return (
+      <div style={{ position: "relative", width, height }}>
+        <canvas ref={ref} style={{ width, height, visibility: failed ? "hidden" : "visible" }} />
+        {failed && <div style={{ position: "absolute", inset: 0 }}>{fallback}</div>}
+      </div>
+    );
   }
 `);
 

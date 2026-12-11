@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
-import { drawShader } from "@/engine/gl";
+import { drawShader, shaderReady } from "@/engine/gl";
 import { useFrame } from "@/engine/hooks";
 import { clamp, hash } from "@/engine/math";
 import { motion } from "@/engine/spring";
@@ -119,7 +119,12 @@ function strip(scene: number) {
 /** What to paint each shot's clips with. Empty until there's somewhere to paint them. */
 export function useStrips() {
   const [all, set] = useState<string[]>([]);
-  useEffect(() => set([0, 1, 2, 3, 4].map(strip)), []);
+  useEffect(() => {
+    // The shader compiles in the background. Drawing before it's ready would cache an empty strip for good.
+    let live = true;
+    shaderReady("film").then(() => live && set([0, 1, 2, 3, 4].map(strip)));
+    return () => { live = false; };
+  }, []);
   return all;
 }
 
@@ -140,13 +145,19 @@ export const clock = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1)
 export function useStills(shots: Shot[]) {
   const [all, set] = useState<string[]>([]);
   useEffect(() => {
-    const c = document.createElement("canvas");
-    c.width = 320;
-    c.height = 180;
-    set(shots.map((s) => {
-      drawShader("film", c, 0, numbers(s));
-      return `url(${c.toDataURL("image/jpeg", 0.88)})`;
-    }));
+    // Same as the strips: wait for the shader, or the stills come out black.
+    let live = true;
+    shaderReady("film").then(() => {
+      if (!live) return;
+      const c = document.createElement("canvas");
+      c.width = 320;
+      c.height = 180;
+      set(shots.map((s) => {
+        drawShader("film", c, 0, numbers(s));
+        return `url(${c.toDataURL("image/jpeg", 0.88)})`;
+      }));
+    });
+    return () => { live = false; };
   }, [shots]);
   return all;
 }

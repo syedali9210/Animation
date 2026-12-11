@@ -110,11 +110,49 @@ function unchanged(target: HTMLCanvasElement, id: Id, time: number, uniforms: Un
   return false;
 }
 
-/** Returns false when WebGL2 is unavailable or the shader is broken, so the view can show its fallback. */
+/**
+ * Resolves once a shader can draw: true when it's ready, false when it never will be.
+ * A one-off picture (a still, a filmstrip) waits on this, because drawing before then leaves it empty for good.
+ */
+export function shaderReady(id: Id): Promise<boolean> {
+  return new Promise((done) => {
+    const check = () => {
+      const g = context();
+      if (!g) return done(false);
+      const p = program(g, id);
+      if (p) return done(p.state === "ready");
+      requestAnimationFrame(check);
+    };
+    check();
+  });
+}
+
+/**
+ * What a card shows when its shader can't run: a soft gradient in the card's own colors, or a quiet grey without
+ * them. Better than a black box, and it says so on the canvas for anyone inspecting it.
+ */
+function fallback(target: HTMLCanvasElement, out: CanvasRenderingContext2D, uniforms: Uniforms) {
+  const w = target.width, h = target.height;
+  if (!w || !h) return;
+  const rgb = (v: Uniforms[string] | undefined, or: string) =>
+    Array.isArray(v) && v.length === 3 ? `rgb(${v.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255)).join(" ")})` : or;
+  const fill = out.createLinearGradient(0, 0, w, h);
+  fill.addColorStop(0, rgb(uniforms.u_colorA, "#2b2b30"));
+  fill.addColorStop(1, rgb(uniforms.u_colorB, "#141416"));
+  out.fillStyle = fill;
+  out.fillRect(0, 0, w, h);
+  target.dataset.shader = "fallback";
+}
+
+/** Returns false when WebGL2 is unavailable or the shader is broken, and paints the fallback in its place. */
 export function drawShader(id: Id, target: HTMLCanvasElement, time: number, uniforms: Uniforms, image?: HTMLCanvasElement) {
   const g = context();
   const out = target.getContext("2d");
-  if (!g || !canvas || !out) return false;
+  if (!out) return false;
+  if (!g || !canvas) {
+    fallback(target, out, uniforms);
+    return false;
+  }
   const w = target.width, h = target.height;
   if (!w || !h) return true;
   const p = program(g, id);
@@ -122,7 +160,10 @@ export function drawShader(id: Id, target: HTMLCanvasElement, time: number, unif
     waiting.add(target);
     return true;
   }
-  if (p.state === "broken") return false;
+  if (p.state === "broken") {
+    fallback(target, out, uniforms);
+    return false;
+  }
   const version = image ? `${image.width} ${image.height} ${image.dataset.version}` : "";
   if (unchanged(target, id, time, uniforms, version)) return true;
   if (canvas.width < w || canvas.height < h) {
