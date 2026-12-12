@@ -5,6 +5,7 @@ import { beam, gooey, island, tabs, toast } from "./components";
 import { command, drop } from "./desktop";
 import { orb, thinking, timeline } from "./editor";
 import { rubber, swipe } from "./gestures";
+import { location, placed, rail, rides, shop } from "./iphone";
 import { merge, nextcut } from "./cuts";
 import { mercury, payment } from "./metal";
 import { voiceNote } from "./mobile";
@@ -17,6 +18,11 @@ import { waveform } from "./waveform";
 /** In order, kind by kind. The menu counts along this and the home screen is laid out from it. */
 export const SPECS: Spec[] = [
   waveform, review, match, tighten,
+  shop,
+  placed,
+  location,
+  rail,
+  rides,
   voiceNote,
   drop, command,
   clink, cashback, declined, split, payment,
@@ -38,6 +44,11 @@ export const ALIASES: Record<string, string[]> = {
   tighten: ["tighten", "pauses", "silence", "dead air", "cleanup", "clean up", "ums", "jump cut", "jump cuts"],
   match: ["match", "match a look", "look", "color grade", "grade", "reference", "style", "filter"],
   review: ["review", "review an edit", "review changes", "diff", "timeline diff", "keep or undo", "check the edit", "changes"],
+  shop: ["quick commerce", "food app", "grocery app", "delivery app", "shop", "food"],
+  location: ["getting home safe", "share my location", "live location", "safety", "trip sharing"],
+  rail: ["find your coach", "train", "railway", "coach position", "platform", "station"],
+  rides: ["pickup time", "pick up time", "book a cab", "book a ride", "cab", "taxi", "ride", "airport cab"],
+  placed: ["order placed", "order success", "order tracking", "delivery map", "checkout"],
   voice: ["voice message", "voice note", "voice", "record", "recording", "microphone", "mic", "chat", "hold to talk"],
   clink: ["scan and pay", "scan to pay", "scan", "clink", "bottle cap", "cap", "upi", "slide to pay", "swipe to pay", "send money"],
   cashback: ["cashback", "cash back", "reward", "prize", "win"],

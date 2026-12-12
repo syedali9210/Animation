@@ -11,8 +11,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Feel: a motion and interaction playground", template: "%s · Feel" },
   description: AI
-    ? "Twenty-seven interactions you can touch, tune by hand or with an agent, and take apart."
-    : "Twenty-seven interactions you can touch, tune and take apart.",
+    ? "Forty-three interactions you can touch, tune by hand or with an agent, and take apart."
+    : "Forty-three interactions you can touch, tune and take apart.",
 };
 
 /* The browser's own edges follow the system until someone picks. setTheme in lib/ui keeps them in step after that. */

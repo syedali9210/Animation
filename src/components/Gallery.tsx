@@ -13,7 +13,7 @@ import { Header } from "./Header";
 import { HOME, type Size } from "./home";
 
 const KINDS = ["All", ...SHELVES];
-const SIZE: Record<Size, string> = { small: "", wide: "col-span-2", tall: "row-span-2", large: "col-span-2 row-span-2", screen: "col-span-2 row-span-2 md:col-span-3" };
+const SIZE: Record<Size, string> = { small: "", wide: "col-span-2", tall: "row-span-2", large: "col-span-2 row-span-2", phone: "col-span-2 row-span-3 sm:col-span-1 sm:row-span-2 lg:col-span-2 lg:row-span-3", screen: "col-span-2 row-span-2 md:col-span-3" };
 const ALL = [...HOME, ...SPECS.filter((s) => !HOME.some(([id]) => id === s.id)).map((s) => [s.id, "small"] as [string, Size])].flatMap(([id, size]) => {
   const spec = specById(id);
   return spec ? [{ spec, size }] : [];

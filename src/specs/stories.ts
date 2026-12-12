@@ -96,6 +96,116 @@ export const STORIES: Record<string, Told> = {
     ],
   },
 
+  shop: {
+    story: {
+      moment: "It’s nine at night and you’re hungry. You open the app and press plus on three things. The little number says 2. Did the last one count?",
+      world: "Anyone who orders food on their phone. They press plus, look down at the bag, and press it again to be sure.",
+      grows: "When you can’t tell if it worked, you press twice. Now there are two biryanis, and you find out at the door. And a list of food in a grid doesn’t make anybody hungry, so it’s easy to close it and open the next app.",
+      turn: "The obvious fix is a message at the bottom: Added to bag. It covers the next thing you wanted, and by the third one nobody’s reading it.",
+      day: "It’s the same shelf, the same plus, and the same bar at the bottom that every food app has. The only new thing is that you see it go in.",
+      win: {
+        goal: "More people who add one thing going on to order it.",
+        measure: "How many people who add one thing go on to add a second, and how often something gets taken back out.",
+      },
+      ask: "Of the people who open the app hungry and close it again, what was the last thing they looked at?",
+    },
+    curves: [
+      { what: "Throwing it in the bag", curve: "ease-in", because: "It leaves slowly and falls in faster and faster, the way anything does when you throw it up." },
+      { what: "The bag opening out into a bar", curve: "spring", because: "You can add one more, or take the last one out, before it’s finished. It carries on from wherever it is." },
+      { what: "A tab’s color spreading", curve: "ease-in-out", because: "One thing turning into another, starting where your finger was." },
+      { what: "The price tags", curve: "spring", because: "They’re hanging. Move the row and they swing, then take a while to stop." },
+      { what: "The biscuit in your hand", curve: "none", because: "It’s under your finger." },
+    ],
+  },
+
+  placed: {
+    story: {
+      moment: "Dinner’s on its way. There’s a scooter on a map, and it says ten minutes. You don’t know those streets, so you can’t tell if it’s round the corner or across town.",
+      world: "Anyone who’s stood at a window waiting for food. They look at the map, put the phone down, and pick it up again a minute later.",
+      grows: "A dot on a map only means something if you know the map. If you don’t, all you’ve got is the number of minutes, and once that’s been wrong you stop believing it. So you call the rider, who’s riding.",
+      turn: "The obvious fix is a better guess at the minutes. But there’s traffic, and a red light, and nobody can know that. You don’t really want to be told when. You want to see how close.",
+      day: "It’s the screen that comes up anyway after you order. The tick’s the same tick. You just don’t have to do anything to get from it to the map.",
+      win: {
+        goal: "Fewer calls to riders, and fewer to support, while an order’s on its way.",
+        measure: "Calls for every hundred orders, and how many times people open the app before the food comes.",
+      },
+      ask: "What do people do most on this screen: watch the rider, call them, or try to change something?",
+    },
+    curves: [
+      { what: "The green coming out of the button", curve: "ease-in-out", because: "One thing turning into another: the button, then the whole screen." },
+      { what: "The tick", curve: "ease-out", because: "It’s arriving, so it draws quickly and settles." },
+      { what: "The tick turning into the road", curve: "ease-in-out", because: "The same line in a new shape. It’s slow at both ends, so you see the one and then the other." },
+      { what: "The map coming closer", curve: "spring", because: "The rider might cross the next ring before it’s done, and it carries on from there." },
+      { what: "The scooter", curve: "linear", because: "It stands for where the rider really is. Easing it would be making it up." },
+    ],
+  },
+
+  location: {
+    story: {
+      moment: "You’re in a cab, and it’s late. Nearly home? says the message. Ten minutes, you say. You said that ten minutes ago.",
+      world: "Anyone who gets home late, and anyone who can’t sleep until they do. Between them there’s a string of messages that all say the same thing.",
+      grows: "“Nearly there” is easy to forget to send. When it doesn’t come, someone’s lying awake. And the one night something really is wrong, it looks exactly like you forgetting.",
+      turn: "The obvious fix is sharing where you are, and chat apps can do that. But they ask for how long, and you don’t know. So you pick eight hours to be safe, and now you’re on a map all night.",
+      day: "It’s a button over the keyboard, in the chat where they were going to ask anyway. The person at home doesn’t have to install anything, or press anything.",
+      win: {
+        goal: "Sharing the way home becoming a habit, because it ends by itself.",
+        measure: "How many trips get shared all the way to the door, and how many get turned off before it.",
+      },
+      ask: "When somebody shares where they are tonight, how many will still be sharing it in the morning?",
+    },
+    curves: [
+      { what: "The button opening into the card", curve: "spring", because: "You can drag it back down before it’s open, and it goes from wherever you let go." },
+      { what: "The card turning into the message", curve: "spring", because: "It keeps whatever speed the card had, so it never looks like a new thing starting." },
+      { what: "The ruler", curve: "none", because: "It’s under your finger. It only moves by itself for the last bit, onto a minute." },
+      { what: "The dot on the map", curve: "linear", because: "It’s where you are, and that isn’t something to ease." },
+      { what: "Holding to call 112", curve: "linear", because: "Two seconds has to look like two seconds." },
+    ],
+  },
+
+  rail: {
+    story: {
+      moment: "Your ticket says B4. The train’s half a kilometer long and stops for two minutes. You’re in the middle of the platform with two bags, hoping.",
+      world: "Trains in India carry people more than seven billion times a year, and lots of them stop for a couple of minutes at a time. Everyone on the platform’s doing the same thing: guessing where their coach is going to be.",
+      grows: "Guess wrong and you run, with your bags, past ten coaches, against everyone who guessed wrong the other way. Some days the boards are wrong, or the platform changes when you’re already standing on it.",
+      turn: "The obvious fix is printing the order of the coaches on the ticket. But trains get turned round after the ticket’s printed. And knowing you’re in the seventh coach doesn’t help if you don’t know where the first one is.",
+      day: "You’d have looked up at the boards anyway. Now you look at your phone for a second, and it says which way to walk.",
+      win: {
+        goal: "Fewer people running, and fewer missed trains where they only stop for two minutes.",
+        measure: "How many people are within one coach of their own door when the train stops.",
+      },
+      ask: "How early does a station know which way round a train’s coming? Everything here depends on that.",
+    },
+    curves: [
+      { what: "Looking along the platform", curve: "none", because: "It’s under your finger, so it goes where your finger goes." },
+      { what: "Coming back to you", curve: "spring", because: "You can grab it again before it’s back, and it carries on from there." },
+      { what: "The train coming in", curve: "ease-out", because: "It’s arriving: fast, then slower and slower. That’s also just what brakes do." },
+      { what: "The train leaving", curve: "ease-in", because: "It’s going, so it starts slow and speeds up." },
+      { what: "How long you’ve got left", curve: "linear", because: "It’s time." },
+    ],
+  },
+
+  rides: {
+    story: {
+      moment: "Your flight’s at two. It’s 9:41, and a cab’s ₹1,462. You’ve a feeling it’ll be less in an hour. How long can you leave it?",
+      world: "Anyone who takes a cab to the airport. They open the app, look at the fare, close it, and open it again ten minutes later.",
+      grows: "Waiting might save you ₹300, or cost you the flight. The fare’s in one app, the flight’s in another, and the traffic’s a guess. So you go now and pay for it, or you wait and worry.",
+      turn: "The obvious fix is a little note: fares are high, try later. How much later? It doesn’t say what you’d save, or whether you’d still make it.",
+      day: "You were opening the cab app anyway. It’s one finger along a row of bars, and then the same Book button.",
+      win: {
+        goal: "People booking the first time they open the app.",
+        measure: "How many times someone checks a fare before they book it, and how often they leave without booking.",
+      },
+      ask: "How much of what people pay to get to the airport is only down to when they asked?",
+    },
+    curves: [
+      { what: "The column under your finger", curve: "spring", because: "It jumps from time to time while your finger doesn’t, so it needs to catch up without a start or a finish." },
+      { what: "The numbers", curve: "ease-out", because: "They’re arriving, a figure at a time." },
+      { what: "The bar turning into the trip", curve: "spring", because: "You can press Change time while it’s still going, and it turns back from there." },
+      { what: "The map closing in", curve: "spring", because: "Where it’s heading can change on the way. It doesn’t bounce, because a map shouldn’t." },
+      { what: "The cab on its way", curve: "linear", because: "It stands for where the cab is." },
+    ],
+  },
+
   voice: {
     story: {
       moment: "You’re walking with a coffee in one hand and need to say more than you can type. You hold the button and talk, and halfway through you’re not sure it’s still recording.",

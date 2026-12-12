@@ -14,10 +14,12 @@ import { Shell, StatusBar } from "./phone";
 export const SCREEN = 387;
 
 /** A phone with one thing on it. Everything inside is measured from the corner of the screen. */
-export function Handset({ stage, dark = false, glow, time, crowd, paint, children }: {
+export function Handset({ stage, dark = false, ink = !dark, glow, time, crowd, paint, children }: {
   stage: Stage<any>;
   /** White clock, white bar. A function if it depends what’s under them. */
   dark?: boolean | (() => readonly [clock: boolean, bar: boolean]);
+  /** A dark finger in the script, for a screen that's mostly white. */
+  ink?: boolean;
   /** What the screen throws on the wall behind it: a color, how much, and how far down the light is. */
   glow?: () => readonly [color: string, much: number, y: number];
   /** What time it is, if it isn't 9:41. */
@@ -66,7 +68,7 @@ export function Handset({ stage, dark = false, glow, time, crowd, paint, childre
           <span ref={bar} aria-hidden className="absolute bottom-[13px] left-1/2 z-30 h-[5px] w-[132px] -translate-x-1/2 rounded-full transition-colors duration-200" />
         </Shell>
       </div>
-      <FingerDot stage={stage} ink={!dark} />
+      <FingerDot stage={stage} ink={ink} />
     </Box>
   );
 }

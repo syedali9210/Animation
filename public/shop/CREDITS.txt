@@ -1,0 +1,5 @@
+anek.woff2 is Anek Latin, Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek).
+It's licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+
+The food photos come from Pexels and are used under the Pexels license: https://www.pexels.com/license/
+biscuit.webp and rider.webp are drawn by the code in ios/Art.

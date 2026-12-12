@@ -218,6 +218,62 @@
   display: none;
 }
 
+/* The phone screens. Anek is only fetched once something's set in it. */
+@font-face {
+  font-family: "Anek Latin";
+  src: url("/shop/anek.woff2") format("woff2");
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+/* Something that's only there sometimes: it fades in from just below, and goes back the way it came. */
+.shows {
+  transition: opacity 240ms var(--ease-out), translate 240ms var(--ease-out), display 240ms allow-discrete;
+  @starting-style {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+.shows[data-off="true"] {
+  display: none;
+  opacity: 0;
+  translate: 0 8px;
+}
+/* A word or a number, replaced where it stands. */
+@keyframes swap-in {
+  from { opacity: 0; translate: 0 0.32em; filter: blur(2px); }
+}
+.swap-in {
+  animation: swap-in 280ms var(--ease-out);
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+.fade-in {
+  animation: fade-in 180ms ease-out;
+}
+/* Falls in from above. */
+@keyframes drop-in {
+  from { opacity: 0; translate: 0 -24px; scale: 0.5; }
+}
+.drop-in {
+  animation: drop-in 340ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+/* A short no. */
+@keyframes shake {
+  15% { translate: -5px 0; }
+  40% { translate: 5px 0; }
+  65% { translate: -3px 0; }
+  85% { translate: 1px 0; }
+}
+.shake {
+  animation: shake 380ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shows { translate: none !important; }
+  .swap-in, .fade-in, .drop-in, .shake { animation: none; }
+}
+
 /* Backdrops for the stage. */
 .backdrop-editor {
   background:
