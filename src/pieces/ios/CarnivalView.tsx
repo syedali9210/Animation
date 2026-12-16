@@ -2,26 +2,15 @@
 import { useEffect, useReducer, useRef, type CSSProperties, type ReactNode } from "react";
 import { clamp, hash } from "@/engine/math";
 import { motion } from "@/engine/spring";
-import type { Stage } from "@/engine/stage";
 import { BOXES, cardAt, CARDS, type Card, type CarnivalSim, COUNTER, type Door, doorAt, DOORS, HIGH, HUB, LEVER, PAGES, PINE, PRIZE, REELS, type Reward, SHELF, type Shelf, WHEEL } from "../carnival";
 import { fit } from "../claykit";
+import { CarnivalHome } from "./CarnivalHome";
 import { boxAt, light, SEG, SLICES, STRIPS, TREE } from "./carnivalgames";
 import { IPhone, K, keys, mix, Move, pose, Scroller, Sf, smooth, sprung, Swap, Tap, usePaint, useRev, useTouch, WIDE } from "./kit";
+import { Art, type At, Ball, Coin, Coins, FOREST, GOLD, GOLD_INK, GREEN, QUIET, wave } from "./carnivalkit";
 import { ANEK } from "./menu";
 
-type At = { stage: Stage<CarnivalSim> };
-
-const FOREST = "#1d4a2c", QUIET = "#43564b", GREEN = "#14823f", GOLD = "#ffc940", GOLD_INK = "#3a2500";
 const deg = (r: number) => (r * 180) / Math.PI;
-const wave = (t: number, over: number) => (motion.reduced ? 0 : Math.sin((t / over) * Math.PI * 2));
-
-/** One of the app’s own drawings. */
-function Art({ n, x = 0, y = 0, w, h, style, className = "" }: { n: string; x?: number; y?: number; w: number; h: number; style?: CSSProperties; className?: string }) {
-  return <img src={`/carnival/${n}.webp`} alt="" draggable={false} decoding="async" className={`pointer-events-none absolute max-w-none select-none ${className}`} style={{ left: x, top: y, width: w, height: h, ...style }} />;
-}
-const Coin = ({ size }: { size: number }) => <img src="/carnival/coin.webp" alt="" draggable={false} className="shrink-0" style={{ width: size, height: size }} />;
-const Ball = ({ size }: { size: number }) => <img src="/carnival/ball.webp" alt="" draggable={false} className="shrink-0" style={{ width: size, height: size }} />;
-
 /** Pictures for a canvas. It draws again once they’re here. */
 const kept = new Map<string, HTMLImageElement>();
 function usePictures<N extends string>(names: readonly N[]) {
@@ -156,6 +145,7 @@ function Air({ stage }: At) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, c.width, c.height);
     g.setTransform(k, 0, 0, k, 0, 0);
+    if (!s.inside.x) return;
     const calm = 1 - clamp(Math.max(s.pop.x, s.up.x), 0, 1);
     if (!motion.reduced && calm) {
       g.fillStyle = "#fff";
@@ -687,20 +677,11 @@ function Count({ stage, bump, label, onTap, children }: At & { bump: "coins" | "
   const pill = <Move stage={stage} to={(s) => ({ s: motion.reduced ? 1 : keys(s.t - s.bumped[bump], 1, [[0.07, 1.14], [0.3, 1]]) })} className="flex h-[36px] items-center gap-[6px] rounded-full bg-white pl-[8px] pr-[12px] text-[15px] font-bold tabular-nums shadow-[0_2px_6px_rgba(79,110,133,.18),inset_0_0_0_1px_#dce9e1]">{children}</Move>;
   return onTap ? <Tap stage={stage} onTap={onTap} label={label} className="grid h-[44px] place-items-center rounded-full">{pill}</Tap> : <div role="img" aria-label={label} className="grid h-[44px] place-items-center">{pill}</div>;
 }
-/** Coins go up as they land, so it’s written straight onto the page. */
-function Coins({ stage }: At) {
-  const el = useRef<HTMLSpanElement>(null);
-  usePaint(stage, () => {
-    const now = stage.sim.shown.toLocaleString("en-IN");
-    if (el.current!.textContent !== now) el.current!.textContent = now;
-  });
-  return <span ref={el} />;
-}
 function Header({ stage }: At) {
   const s = stage.sim;
   return (
     <div className="absolute inset-x-0 top-[64px] z-10 flex items-center gap-[6px] pl-[6px] pr-[12px]" style={{ color: FOREST }} inert={s.locked}>
-      <Tap stage={stage} onTap={() => stage.sim.go(0)} label="Back to the start" className="grid size-[44px] place-items-center rounded-full"><span className="grid size-[38px] place-items-center rounded-full bg-white shadow-[0_2px_6px_rgba(79,110,133,.18)]"><Sf n="back" size={20} width={2.4} /></span></Tap>
+      <Tap stage={stage} onTap={() => stage.sim.exit()} label="Back to the home" className="grid size-[44px] place-items-center rounded-full"><span className="grid size-[38px] place-items-center rounded-full bg-white shadow-[0_2px_6px_rgba(79,110,133,.18)]"><Sf n="back" size={20} width={2.4} /></span></Tap>
       <span className="flex-1" />
       <Count stage={stage} bump="balls" label={`${s.balls} snowballs`}><Ball size={21} /><Swap>{s.balls}</Swap></Count>
       <Count stage={stage} bump="tickets" label={`${s.rewards.length} rewards. See the latest`} onTap={() => stage.sim.look(stage.sim.rewards[0])}>
@@ -713,25 +694,45 @@ function Header({ stage }: At) {
 }
 
 const VIEWS = [Cover, Advent, Snowball, Spin, Slot, Drop, Store];
+/** It opens out of the banner, or whatever else you pressed, and folds back into it. */
+function Opening({ stage, children }: At & { children: ReactNode }) {
+  const el = useRef<HTMLDivElement>(null);
+  usePaint(stage, () => {
+    const { inside: { x }, from } = stage.sim, p = clamp(x, 0, 1), { style } = el.current!;
+    style.visibility = p ? "" : "hidden";
+    if (!p) return;
+    style.opacity = String(motion.reduced ? p : clamp(p * 5, 0, 1));
+    if (p === 1 || motion.reduced) return void (style.transform = style.clipPath = "");
+    const k = from.w / WIDE, s = mix(k, 1, p), top = mix(from.peek, 0, p), tall = mix(from.h / k, HIGH, p);
+    style.transform = `translate(${mix(from.x, 0, p).toFixed(2)}px, ${(mix(from.y, 0, p) - top * s).toFixed(2)}px) scale(${s.toFixed(4)})`;
+    style.clipPath = `inset(${top.toFixed(1)}px 0 ${Math.max(0, HIGH - top - tall).toFixed(1)}px round ${(mix(from.r / k, 0, p) + 46 * Math.sin(p * Math.PI)).toFixed(1)}px)`;
+  });
+  return <div ref={el} className="absolute inset-0 origin-top-left" inert={!stage.sim.playing}>{children}</div>;
+}
+
 export default function CarnivalView({ stage }: At) {
   const s = useRev(stage), here = s.page;
   return (
-    <IPhone stage={stage} ink>
-      <Backdrop stage={stage} />
-      <div className="absolute inset-0" inert={s.locked}>
-        <Scroller stage={stage} read={(x: CarnivalSim) => x.pager} className="absolute inset-0">
-          {VIEWS.map((View, i) => (
-            <section key={PAGES[i]} aria-label={PAGES[i]} className="relative" style={{ height: HIGH }} inert={i !== here}>
-              {Math.abs(i - here) < 2 && <View stage={stage} />}
-            </section>
-          ))}
-        </Scroller>
-      </div>
-      <Header stage={stage} />
-      {s.said && <p key={s.said.at} role="status" className="drop-in absolute left-1/2 top-[116px] z-[15] -ml-[160px] w-[320px] rounded-full py-[10px] text-center text-[14px] font-semibold leading-[18px] text-white shadow-[0_6px_18px_rgba(29,58,42,.3)]" style={{ background: FOREST }}>{s.said.text}</p>}
-      <Prize stage={stage} />
-      <Coupon stage={stage} />
-      <Air stage={stage} />
+    // The clock’s white on the home’s green, and dark over the snow.
+    <IPhone stage={stage} ink dark={() => [stage.sim.inside.x < 0.5, false]}>
+      <CarnivalHome stage={stage} />
+      <Opening stage={stage}>
+        <Backdrop stage={stage} />
+        <div className="absolute inset-0" inert={s.locked}>
+          <Scroller stage={stage} read={(x: CarnivalSim) => x.pager} className="absolute inset-0">
+            {VIEWS.map((View, i) => (
+              <section key={PAGES[i]} aria-label={PAGES[i]} className="relative" style={{ height: HIGH }} inert={i !== here}>
+                {Math.abs(i - here) < 2 && <View stage={stage} />}
+              </section>
+            ))}
+          </Scroller>
+        </div>
+        <Header stage={stage} />
+        {s.said && <p key={s.said.at} role="status" className="drop-in absolute left-1/2 top-[116px] z-[15] -ml-[160px] w-[320px] rounded-full py-[10px] text-center text-[14px] font-semibold leading-[18px] text-white shadow-[0_6px_18px_rgba(29,58,42,.3)]" style={{ background: FOREST }}>{s.said.text}</p>}
+        <Prize stage={stage} />
+        <Coupon stage={stage} />
+        <Air stage={stage} />
+      </Opening>
     </IPhone>
   );
 }

@@ -32,7 +32,7 @@ export const carnival: Spec = {
   line: springLines("swiftui"),
   code: { swiftui: swift.carnival },
   explainer: {
-    what: "A Christmas carnival inside a food app. There’s a door to open every day, a stall to throw snowballs at, a wheel, a slot machine, and a tree to drop a bauble down. Each go takes a snowball, and every order you place brings three more. You win coins or something to eat, and the coins buy treats in Santa’s store.",
+    what: "A food app with a Christmas carnival inside it. You land on the app’s home, where you can look for dinner, add something to your bag and order it. Tap the banner and the carnival opens out of it. There’s a door to open every day, a stall to throw snowballs at, a wheel, a slot machine, and a tree to drop a bauble down. Each go takes a snowball, and every order you place brings three more. You win coins or something to eat, and the coins buy treats in Santa’s store.",
     villain: "In the bad version the wheel takes nearly ten seconds, the last reel keeps you waiting for another four, and the bauble floats down the tree as if it’s under water. The prize slides in late and stops dead.",
     why: [
       { title: "One thing pays for everything", body: "Every game takes one snowball. So there’s only one number to keep an eye on, and one way to get more of them, which is dinner." },
@@ -50,6 +50,7 @@ export const carnival: Spec = {
     ],
     alsoCases: "Smaller ones: let go of the lever too early and it springs back without taking a snowball. Nudge the wheel and it just turns. A coupon can be dragged away, and it’s still in your rewards. Treats that have run out stay on the shelf and say when there’ll be more. With reduced motion there’s no snow and no confetti, and everything goes straight to what you got.",
     beats: [
+      { at: "Play now", what: "The banner grows until it’s the whole screen. The sign stays where it was.", how: "spring 0.52, 0.88 · back in 0.46" },
       { at: "Open a door", what: "It swings on its hinge, with the light coming from inside.", how: "104° · after 0.12 s" },
       { at: "Throw a snowball", what: "It gets smaller as it goes away from you, and bursts.", how: "0.52 s · 87 pt to 28" },
       { at: "0.22 s after it hits", what: "The card turns over.", how: "spring 0.5, 0.79" },

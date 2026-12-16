@@ -3,13 +3,15 @@ import { motion, Spring } from "@/engine/spring";
 import type { Demo, Piece } from "@/engine/stage";
 import type { Values } from "@/specs/types";
 import { Bauble, boxAt, type Charm, Slots, Snap, Sparks, type Spot, TREE, Wheel } from "./ios/carnivalgames";
-import { hands, later, Screen } from "./ios/kit";
+import { HERO, type Pick, PICKS, type Place, PLACES, finds, RESULTS, SNOWBALLS, SPECIALS } from "./ios/carnivalfood";
+import { hands, later, Screen, Scroll, WIDE } from "./ios/kit";
 import { pct } from "./kit";
 import { ROOM } from "./phone";
 
 /*
- * A food app’s Christmas carnival. Seven pages you push through: a way in, five games and a shop. Every order brings
- * snowballs, every game takes one, and what you win is either coins or something to eat.
+ * A food app with a Christmas carnival in it. You land on the app’s home, and the carnival opens out of its banner:
+ * seven pages you push through, a way in, five games and a shop. Every order brings snowballs, every game takes one,
+ * and what you win is either coins or something to eat.
  */
 
 export const HIGH = 874;
@@ -35,6 +37,8 @@ const R = {
 export const WHEEL = [R.delivery, R.pizza, coins(50), R.brownies, R.feast, R.sundae];
 /** The boxes under the tree, left to right. */
 export const BOXES = [R.feast, coins(25), coins(10), R.delivery, coins(10), coins(25), R.pizza];
+/** What the carnival opened out of: where it was on the home, and which part of the first page it shows. */
+export interface Doorway { x: number; y: number; w: number; h: number; r: number; peek: number }
 export interface Shelf { id: string; reward: Reward; price: number; left?: number; gone?: boolean; claimed?: boolean }
 export interface Card { prize?: Reward; hit: number; turned: number; shown: boolean }
 export type Door = { day: number; state: "opened" | "missed" | "today" | "later"; paid: number };
@@ -57,6 +61,21 @@ const TODAY = 20, STREAK = 50, A_DOOR = 1.3;
 export class CarnivalSim extends Screen {
   scene: Scene;
   online: boolean;
+  /* The home. What’s in your bag here is what brings the snowballs. */
+  feed = new Scroll();
+  rows = { minds: new Scroll(0, WIDE), specials: new Scroll(0, WIDE), kinds: new Scroll(0, WIDE), loved: new Scroll(0, WIDE), picks: new Scroll(0, WIDE) };
+  words = "";
+  veg = false;
+  mind = "";
+  picks: Pick[] = [];
+  hearts: string[] = [];
+  bag: Record<string, number> = {};
+  placedAt = -9;
+  past = false;
+  /** 0 on the home, 1 in the carnival. */
+  inside = new Spring(0);
+  from: Doorway = { x: 0, y: HERO.y, w: WIDE, h: HERO.h, r: 0, peek: 88 };
+
   pager = new Snap(HIGH, PAGES.length, HIGH);
   shelf = new Snap(SHELF.w + SHELF.gap, 4, 402);
   fx = new Sparks();
@@ -138,6 +157,8 @@ export class CarnivalSim extends Screen {
     }
     const at: Record<Scene, Page> = { usual: "cover", out: "snowball", low: "store", early: "advent", offline: "spin" };
     this.pager.jump(PAGES.indexOf(at[this.scene]) * HIGH);
+    // Every bad day is in the carnival, so those start there.
+    if (this.scene !== "usual") this.inside.jump(1);
   }
 
   get page() {
@@ -160,6 +181,79 @@ export class CarnivalSim extends Screen {
     super.cancel();
     this.pager.drop(0);
   }
+
+  /* -------------------------------------------------------------------- home */
+
+  get playing() {
+    return this.inside.target === 1;
+  }
+  /** Into the carnival, out of whatever you pressed. The banner, if nobody says. */
+  enter(from: Doorway = { x: 0, y: HERO.y - this.feed.x, w: WIDE, h: HERO.h, r: 0, peek: 88 }) {
+    if (this.playing) return;
+    this.from = from;
+    if (this.inside.x < 0.01) this.pager.jump(0);
+    this.feed.drop(0);
+    this.inside.target = 1;
+    this.cue?.("open");
+    this.rev++;
+  }
+  exit() {
+    if (this.locked || !this.playing) return;
+    this.inside.target = 0;
+    this.cue?.("shut");
+    this.rev++;
+  }
+  get narrowed() {
+    return this.veg || !!this.mind || this.picks.length > 0 || !!this.words.trim();
+  }
+  get places(): Place[] {
+    return PLACES.filter((p) => (!this.veg || p.veg) && (!this.mind || p.dishes.includes(this.mind)) && this.picks.every((k) => PICKS[k](p)) && (!this.words.trim() || finds(p, this.words)));
+  }
+  /** Narrow the restaurants. The rest of the page folds away, and they come up under the search. */
+  narrow(to: { words?: string; veg?: boolean; mind?: string; picks?: Pick[] }) {
+    const before = this.narrowed;
+    Object.assign(this, to);
+    this.cue?.("tick");
+    if (this.narrowed && (!before || this.feed.x > RESULTS)) {
+      if (this.feed.x > RESULTS) this.feed.jump(RESULTS);
+      else this.feed.glide(RESULTS, 0.45);
+    }
+    this.rev++;
+  }
+  heart(name: string) {
+    this.hearts = this.hearts.includes(name) ? this.hearts.filter((n) => n !== name) : [...this.hearts, name];
+    this.cue?.("tick");
+    this.rev++;
+  }
+  put(id: string, by: 1 | -1) {
+    const n = Math.max(0, (this.bag[id] ?? 0) + by);
+    this.bag = { ...this.bag, [id]: n };
+    this.cue?.(by > 0 ? "snap" : "tick");
+    this.rev++;
+  }
+  get items() {
+    return Object.values(this.bag).reduce((a, n) => a + n, 0);
+  }
+  get total() {
+    return SPECIALS.reduce((a, s) => a + s.price * (this.bag[s.id] ?? 0), 0);
+  }
+  get ordered() {
+    return this.placedAt >= 0;
+  }
+  /** Off it goes, and here are your snowballs. */
+  place() {
+    if (!this.items || this.ordered) return;
+    const at = (this.placedAt = this.t);
+    this.bag = {};
+    this.balls += SNOWBALLS;
+    this.cue?.("done");
+    this.rev++;
+    this.soon.in(2.8, () => {
+      if (this.placedAt === at) this.placedAt = -9;
+      this.rev++;
+    });
+  }
+
   go(page: number) {
     if (this.locked) return;
     this.pager.go(page);
@@ -184,7 +278,7 @@ export class CarnivalSim extends Screen {
   }
   /** Out of snowballs. Dinner brings three more. */
   order() {
-    this.balls += 3;
+    this.balls += SNOWBALLS;
     this.bumped.balls = this.t;
     this.cue?.("done");
     this.say("Dinner’s ordered. Here are 3 more snowballs");
@@ -519,6 +613,13 @@ export class CarnivalSim extends Screen {
 
   protected move(dt: number) {
     const { response = 0.5, damping = 0.72 } = this.values;
+    this.inside.step(dt, this.playing ? 0.52 : 0.46, this.playing ? 0.88 : 1);
+    this.feed.step(dt);
+    for (const row of Object.values(this.rows)) row.step(dt);
+    if (this.past !== this.feed.x > HERO.h) {
+      this.past = !this.past;
+      this.rev++;
+    }
     this.pager.step(dt);
     this.shelf.step(dt);
     // A finger moves these between steps, so it’s compared with the last one drawn.
@@ -543,20 +644,25 @@ const load = later<CarnivalSim>(() => import("./ios/CarnivalView"));
 /* The scripts. */
 const PUSH = [320, 660] as const, page = (p: Page) => PAGES.indexOf(p) * HIGH;
 
+/** How long it looks round the home first. */
+const HOME = 7.6;
 function usual(d: Demo, s: CarnivalSim) {
-  const h = hands(d, s.finger);
+  const h = hands(d, s.finger), t = (at: number) => at + HOME;
   d.at(0.02, () => s.clean());
-  h.tap(2.2, [201, 608], () => s.go(1));
-  h.tap(4, [201, 740], () => s.open());
-  h.tap(7, [201, PRIZE.y + 190], () => s.collect());
-  h.flick(8.8, PUSH, () => s.pager, page("snowball"));
-  h.tap(10.2, () => [cardAt(4).x, cardAt(4).y], () => s.hurl(4));
-  h.flick(12.9, PUSH, () => s.pager, page("spin"));
-  h.tap(14.2, [201, 690], () => s.spin());
-  h.tap(23.8, [201, 806], () => s.close());
-  h.flick(25.4, PUSH, () => s.pager, page("slot"));
-  h.drag(26.9, 0.5, [LEVER.x, LEVER.y - 58], [LEVER.x, LEVER.y + 56], { move: (_, y) => s.grabLever(y - LEVER.y + 58), up: () => s.dropLever() });
-  h.tap(33.4, [201, PRIZE.y + 190], () => s.collect());
+  h.flick(2, [300, 660], () => s.feed, 420, 1.1);
+  h.flick(4.2, [300, 420], () => s.feed, 0, 0.9);
+  h.tap(6.4, [201, 474], () => s.enter());
+  h.tap(t(2.2), [201, 608], () => s.go(1));
+  h.tap(t(4), [201, 740], () => s.open());
+  h.tap(t(7), [201, PRIZE.y + 190], () => s.collect());
+  h.flick(t(8.8), PUSH, () => s.pager, page("snowball"));
+  h.tap(t(10.2), () => [cardAt(4).x, cardAt(4).y], () => s.hurl(4));
+  h.flick(t(12.9), PUSH, () => s.pager, page("spin"));
+  h.tap(t(14.2), [201, 690], () => s.spin());
+  h.tap(t(23.8), [201, 806], () => s.close());
+  h.flick(t(25.4), PUSH, () => s.pager, page("slot"));
+  h.drag(t(26.9), 0.5, [LEVER.x, LEVER.y - 58], [LEVER.x, LEVER.y + 56], { move: (_, y) => s.grabLever(y - LEVER.y + 58), up: () => s.dropLever() });
+  h.tap(t(33.4), [201, PRIZE.y + 190], () => s.collect());
 }
 function out(d: Demo, s: CarnivalSim) {
   const h = hands(d, s.finger);
@@ -590,12 +696,14 @@ function offline(d: Demo, s: CarnivalSim) {
 export const carnival: Piece<CarnivalSim> = {
   id: "carnival",
   room: ROOM,
-  duration: 35.5,
+  duration: 35.5 + HOME,
   marks: [
-    [0, "The way in"], [2.2, "Start playing"], [4, "Open today’s door"], [7, "Collect the coins"], [8.8, "Next game"], [10.2, "Throw a snowball"], [12.9, "Next game"], [14.2, "Spin"], [21, "Free delivery"], [23.8, "Into your rewards"], [25.4, "Next game"], [26.9, "Pull the lever"], [33.4, "So close"],
+    [0, "The home"], [2, "Look round"], [6.4, "Play now"],
+    ...([[2.2, "Start playing"], [4, "Open today’s door"], [7, "Collect the coins"], [8.8, "Next game"], [10.2, "Throw a snowball"], [12.9, "Next game"], [14.2, "Spin"], [21, "Free delivery"], [23.8, "Into your rewards"], [25.4, "Next game"], [26.9, "Pull the lever"], [33.4, "So close"]] as const).map(([t, says]): [number, string] => [t + HOME, says]),
   ],
-  poster: 1.5,
+  poster: 1.2,
   tracks: [
+    { label: "Into the carnival", read: (s) => s.inside.x, show: pct },
     { label: "Down the pages", read: (s) => s.pager.x / HIGH, show: (n) => `page ${(n + 1).toFixed(1)}` },
     { label: "Wheel", read: (s) => s.wheel.left, show: pct },
     { label: "Last reel", read: (s) => s.slots.speed[2], show: (n) => `${n.toFixed(1)} a second` },
