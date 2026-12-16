@@ -9,6 +9,68 @@ const situations = (note: string, options: [value: string, label: string][]): Se
   options: options.map(([value, label]) => ({ value, label })),
 });
 
+export const carnival: Spec = {
+  id: "carnival",
+  name: "Christmas carnival",
+  shelf: "Mobile",
+  tagline: "Five games in a food app, and dinner’s the ticket",
+  params: [
+    situations("What it does on a bad day.", [
+      ["usual", "A free evening"],
+      ["out", "You’re out of snowballs"],
+      ["low", "You can’t afford it yet"],
+      ["early", "You try tomorrow’s door"],
+      ["offline", "There’s no internet"],
+    ]),
+    num("spin", "Spin", [1.5, 10, 0.1], { tuned: 5.2, villain: 9.6, unit: "s", role: "duration", note: "How long the wheel takes to stop. Long enough to hope, short enough to do again." }),
+    num("hold", "Last reel", [0, 4, 0.05], { tuned: 1.25, villain: 3.6, unit: "s", role: "duration", note: "How much longer the last reel takes when the first two match." }),
+    num("gravity", "Gravity", [600, 4000, 50], { tuned: 2100, villain: 700, unit: "pt/s²", role: "distance", note: "What pulls the bauble down the tree. Too little and it floats." }),
+    response({ tuned: 0.5, villain: 1.1, note: "How a prize comes out of wherever you won it." }),
+    damping({ tuned: 0.72, villain: 1, note: "It goes a little past and comes back. You’ve just won something." }),
+  ],
+  curve: { kind: "spring", response: "response", damping: "damping", title: "Prize" },
+  line: springLines("swiftui"),
+  code: { swiftui: swift.carnival },
+  explainer: {
+    what: "A Christmas carnival inside a food app. There’s a door to open every day, a stall to throw snowballs at, a wheel, a slot machine, and a tree to drop a bauble down. Each go takes a snowball, and every order you place brings three more. You win coins or something to eat, and the coins buy treats in Santa’s store.",
+    villain: "In the bad version the wheel takes nearly ten seconds, the last reel keeps you waiting for another four, and the bauble floats down the tree as if it’s under water. The prize slides in late and stops dead.",
+    why: [
+      { title: "One thing pays for everything", body: "Every game takes one snowball. So there’s only one number to keep an eye on, and one way to get more of them, which is dinner." },
+      { title: "It’s decided before it moves", body: "The server picks the prize, and the wheel, the reels and the bauble are planned backwards from it. Nothing has to be nudged at the end, so nothing looks rigged. They’re real arcs and one smooth curve." },
+      { title: "You can touch all of it", body: "Flick the wheel and it goes at the speed you flicked it. Pull the lever down and let go. There’s a button under each one too, for when you’ve only got a thumb." },
+      { title: "The prize comes from where you won it", body: "It grows out of the slice, the card or the gift box, and then goes up to your rewards. So you know what it was for, and where it’s gone." },
+      { title: "Every game has its own sky", body: "Blue for the calendar, gold for the wheel, green for the jackpot. You can tell you’ve moved on before you’ve read the title." },
+      { title: "How I picked the motion", body: "The wheel slows on a cubic, because that’s what friction looks like. The reels kick back before they go and rock when they’re caught. The prize has a bounce. Coins land one at a time, so the number climbs instead of jumping." },
+    ],
+    cases: [
+      { id: "out", title: "You’re out of snowballs", body: "The board turns over and shows you where the jackpot was. The button doesn’t go gray. It turns into the way to get more, which is to order something." },
+      { id: "low", title: "You can’t afford it yet", body: "It says how many coins you’re short by, on the card, before you press anything. Press it anyway and it shakes its head. The games are right above it." },
+      { id: "early", title: "You try tomorrow’s door", body: "It rattles and tells you the day it opens. The one you missed stays shut and says so. It doesn’t ask you to pay to open it." },
+      { id: "offline", title: "There’s no internet", body: "You can’t win anything without the server, so the buttons frost over and say why. Nothing takes a snowball off you. You can still look round." },
+    ],
+    alsoCases: "Smaller ones: let go of the lever too early and it springs back without taking a snowball. Nudge the wheel and it just turns. A coupon can be dragged away, and it’s still in your rewards. Treats that have run out stay on the shelf and say when there’ll be more. With reduced motion there’s no snow and no confetti, and everything goes straight to what you got.",
+    beats: [
+      { at: "Open a door", what: "It swings on its hinge, with the light coming from inside.", how: "104° · after 0.12 s" },
+      { at: "Throw a snowball", what: "It gets smaller as it goes away from you, and bursts.", how: "0.52 s · 87 pt to 28" },
+      { at: "0.22 s after it hits", what: "The card turns over.", how: "spring 0.5, 0.79" },
+      { at: "Spin the wheel", what: "It winds back, goes, and slows down onto the slice.", how: "0.32 s, then 5.2 s · cubic ease-out" },
+      { at: "Each peg that goes past", what: "The pointer bends, clicks and springs back.", how: "up to 36°" },
+      { at: "Pull the lever", what: "Three reels, one after another. If two match, the last one waits.", how: "1.15, 1.6, 2.05 s · 1.25 s more" },
+      { at: "You win", what: "The prize grows out of where it was, and the coupon comes up.", how: "spring 0.5, 0.72 · coupon after 1.1 s" },
+    ],
+    how: "The art’s all drawn in Swift: every tree, tent and snowman is a handful of paths, painted once and kept as a picture. Only what moves is drawn again. These are the same pictures. The wheel, the reels and the bauble each run off one clock, and where they are is worked out from the time, so a dropped frame doesn’t change what you win.",
+    behind: "Food apps like Zomato already put games in around a festival, and CRED’s had jackpots and a rewards store for years. So people already know how to play. What I wanted was for the whole fair to run on one ticket you get by ordering, and for it to be honest: every box pays, and it shows you what you missed.",
+  },
+  rules: ["fast", "spring", "interrupt", "reduced"],
+  checks: [
+    { rule: "fast", key: "spin", ok: (v) => v.spin <= 7, say: (v) => `The wheel takes ${v.spin} s to stop. That’s fun once.` },
+    { rule: "fast", key: "hold", ok: (v) => v.hold <= 2.2, say: (v) => `The last reel keeps you waiting ${v.hold} s longer than the others.` },
+    { rule: "ease", key: "gravity", ok: (v) => v.gravity >= 1400, say: () => "The bauble floats down the tree, so it doesn’t look like it weighs anything." },
+    { rule: "spring", key: "response", ok: (v) => v.response <= 0.8, say: (v) => `The prize takes ${v.response} s to come out. You already know you’ve won.` },
+  ],
+  tryIt: ["spin", "hold"],
+};
+
 export const shop: Spec = {
   id: "shop",
   name: "Quick commerce",

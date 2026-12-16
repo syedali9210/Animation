@@ -5,7 +5,7 @@ import { beam, gooey, island, tabs, toast } from "./components";
 import { command, drop } from "./desktop";
 import { orb, thinking, timeline } from "./editor";
 import { rubber, swipe } from "./gestures";
-import { location, placed, rail, rides, shop } from "./iphone";
+import { carnival, location, placed, rail, rides, shop } from "./iphone";
 import { merge, nextcut } from "./cuts";
 import { mercury, payment } from "./metal";
 import { voiceNote } from "./mobile";
@@ -18,6 +18,7 @@ import { waveform } from "./waveform";
 /** In order, kind by kind. The menu counts along this and the home screen is laid out from it. */
 export const SPECS: Spec[] = [
   waveform, review, match, tighten,
+  carnival,
   shop,
   placed,
   location,
@@ -44,6 +45,7 @@ export const ALIASES: Record<string, string[]> = {
   tighten: ["tighten", "pauses", "silence", "dead air", "cleanup", "clean up", "ums", "jump cut", "jump cuts"],
   match: ["match", "match a look", "look", "color grade", "grade", "reference", "style", "filter"],
   review: ["review", "review an edit", "review changes", "diff", "timeline diff", "keep or undo", "check the edit", "changes"],
+  carnival: ["christmas carnival", "carnival", "christmas", "spin the wheel", "wheel", "slot machine", "jackpot", "advent calendar", "snowball", "rewards", "games"],
   shop: ["quick commerce", "food app", "grocery app", "delivery app", "shop", "food"],
   location: ["getting home safe", "share my location", "live location", "safety", "trip sharing"],
   rail: ["find your coach", "train", "railway", "coach position", "platform", "station"],

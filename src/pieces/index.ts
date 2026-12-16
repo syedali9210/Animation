@@ -1,5 +1,6 @@
 import type { Piece } from "@/engine/stage";
 import { piggy, sprout, toaster } from "./clay";
+import { carnival } from "./carnival";
 import { cashback, clink, declined } from "./clink";
 import { beam, gooey, island, tabs, toast } from "./components";
 import { command } from "./command";
@@ -28,6 +29,6 @@ import { pixels, ring, waves } from "./shaders";
 /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
 export const PIECES: Record<string, Piece<any>> = Object.fromEntries(
   /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-  ([waveform, review, match, tighten, shop, placed, location, rail, rides, voiceNote, drop, command, clink, cashback, declined, split, mercury, payment, gift, piggy, toaster, sprout, mood, press, toggle, copy, hold, digits, toast, tabs, island, gooey, beam, swipe, rubber, nextcut, merge, timeline, thinking, orb, waves, ring, pixels] as Piece<any>[])
+  ([waveform, review, match, tighten, carnival, shop, placed, location, rail, rides, voiceNote, drop, command, clink, cashback, declined, split, mercury, payment, gift, piggy, toaster, sprout, mood, press, toggle, copy, hold, digits, toast, tabs, island, gooey, beam, swipe, rubber, nextcut, merge, timeline, thinking, orb, waves, ring, pixels] as Piece<any>[])
     .map((p) => [p.id, p]),
 );

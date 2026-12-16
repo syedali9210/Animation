@@ -5,6 +5,81 @@ import type { CodeCtx } from "./types";
  * String.raw, because Swift’s as fond of a backslash as JavaScript is.
  */
 
+export const carnival = (c: CodeCtx) => String.raw`
+import SwiftUI
+
+/// The wheel. What it lands on is decided before it moves, so a spin is planned backwards from there:
+/// it leaves at the speed it was flicked, and slows on one curve that ends on the right slice.
+final class WheelMotion {
+  private(set) var angle = 0.0
+  private(set) var flap = 0.0
+  private var plan: Plan?
+
+  static let seg = 2 * Double.pi / 6
+
+  private struct Plan {
+    let start, windUp, origin, from, to, duration: Double
+    let done: () -> Void
+  }
+
+  /// With no velocity it winds back a little first, as if somebody pulled it.
+  func spin(at t: Double, landing slice: Int, velocity: Double?, done: @escaping () -> Void) {
+    let way: Double = (velocity ?? 1) >= 0 ? 1 : -1
+    let fast = min(max(abs(velocity ?? 17), 10), 30)
+    let from = angle - way * (velocity == nil ? 0.16 : 0)
+    // A little off the middle, or it looks placed.
+    let want = -Double(slice) * Self.seg + Double.random(in: -0.28...0.28) * Self.seg
+    let travel = fast * ${c.n("spin")} / 3
+    let k = (from + way * travel - want) / (2 * .pi)
+    let to = want + 2 * .pi * (way > 0 ? ceil(k) : floor(k))
+    plan = Plan(
+      start: t, windUp: velocity == nil ? 0.32 : 0, origin: angle,
+      from: from, to: to, duration: 3 * abs(to - from) / fast, done: done
+    )
+  }
+
+  func pose(at t: Double) -> (angle: Double, flap: Double) {
+    guard let plan else { return (angle, flap) }
+    let u = t - plan.start
+    if u < plan.windUp {
+      angle = plan.origin + (plan.from - plan.origin) * smooth(u / plan.windUp)
+    } else {
+      let v = min((u - plan.windUp) / plan.duration, 1)
+      angle = plan.from + (plan.to - plan.from) * (1 - pow(1 - v, 3))
+      if v >= 1 {
+        self.plan = nil
+        DispatchQueue.main.async(execute: plan.done)
+      }
+    }
+    return (angle, flap)
+  }
+}
+
+extension SlotMotion {
+  /// When the first two match, the last reel takes its time.
+  func spin(at t: Double, to charms: [Charm], caught: @escaping (Int) -> Void) {
+    let holdsOut = charms[0] == charms[1]
+    for i in 0..<3 {
+      let isLast = holdsOut && i == 2
+      let stop = [1.15, 1.6, 2.05][i] + (isLast ? ${c.n("hold")} : 0)
+      plan(reel: i, onto: charms[i], stop: stop, slowing: isLast ? 1.7 : 0.55, at: t + 0.06 * Double(i))
+    }
+  }
+}
+
+extension DropMotion {
+  /// One hop of the bauble, from one light to the next. It's a real arc.
+  func hop(from a: CGPoint, to b: CGPoint, duration u: CGFloat) -> CGVector {
+    CGVector(dx: (b.x - a.x) / u, dy: (b.y - a.y) / u - ${c.n("gravity")} * u / 2)
+  }
+}
+
+extension Animation {
+  /// A prize coming out of wherever you won it.
+  static let prize = Animation.spring(response: ${c.n("response")}, dampingFraction: ${c.n("damping")})
+}
+`;
+
 export const shop = (c: CodeCtx) => String.raw`
 import SwiftUI
 

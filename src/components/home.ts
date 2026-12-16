@@ -3,7 +3,7 @@ export type Size = "small" | "wide" | "tall" | "large" | "phone" | "screen";
 
 /** Everything on the home screen, in the order it hangs. Anything small fills the gaps the big ones leave. */
 export const HOME: [id: string, size: Size][] = [
-  ["shop", "phone"], ["placed", "phone"], ["location", "phone"], ["rail", "phone"], ["rides", "phone"],
+  ["carnival", "phone"], ["shop", "phone"], ["placed", "phone"], ["location", "phone"], ["rail", "phone"], ["rides", "phone"],
   ["waveform", "screen"], ["review", "screen"], ["clink", "large"], ["cashback", "large"], ["voice", "large"],
   ["command", "screen"], ["drop", "screen"],
   ["match", "screen"], ["tighten", "screen"], ["split", "large"], ["declined", "large"], ["payment", "large"],

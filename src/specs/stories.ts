@@ -96,6 +96,28 @@ export const STORIES: Record<string, Told> = {
     ],
   },
 
+  carnival: {
+    story: {
+      moment: "It’s the second week of December. You order dinner, you get a coupon you’ll never use, and you close the app.",
+      world: "Anyone who orders in a few times a month. They’ve got a drawer full of offers with codes and dates on them, and they don’t read any of it.",
+      grows: "Everybody’s giving money off in December, so nobody notices it. The offer costs the same whether it’s remembered or not, and the next order goes to whichever app was open.",
+      turn: "The obvious fix is one spin of a wheel after you’ve paid. You spin it, you win 10% off, and there’s no reason to come back tomorrow.",
+      day: "You were ordering dinner anyway. Now it comes with three snowballs, and there’s a door to open every morning till Christmas.",
+      win: {
+        goal: "People who order once in December ordering again before Christmas.",
+        measure: "How many of them open the app on a day they don’t order, and how many prizes get used.",
+      },
+      ask: "Of all the offers you sent out last December, how many does anybody remember?",
+    },
+    curves: [
+      { what: "The wheel slowing down", curve: "ease-out", because: "It leaves as fast as you flicked it, and friction does the rest." },
+      { what: "A prize coming out", curve: "spring", because: "You’ve just won something, so it can afford to bounce." },
+      { what: "The bauble", curve: "none", because: "It’s falling. Gravity already has a curve." },
+      { what: "The pages", curve: "spring", because: "You’re pushing them, and they carry on at the speed you let go." },
+      { what: "A card turning over", curve: "spring", because: "It’s a thing with two sides, and it settles like one." },
+    ],
+  },
+
   shop: {
     story: {
       moment: "It’s nine at night and you’re hungry. You open the app and press plus on three things. The little number says 2. Did the last one count?",
