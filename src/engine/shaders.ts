@@ -1,4 +1,5 @@
 import { FILM } from "./film.ts";
+import { GOLD } from "./gold.ts";
 
 /** GLSL bodies. The same strings run on the stage and are printed in the Code tab. */
 
@@ -40,6 +41,9 @@ void main() {
 export const FRAG = {
   film: `${HEAD}
 ${FILM}`,
+
+  gold: `${HEAD}
+${GOLD}`,
 
   waves: `${HEAD}
 uniform float u_frequency, u_amplitude, u_grain;

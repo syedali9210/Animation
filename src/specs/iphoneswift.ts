@@ -996,3 +996,106 @@ struct FareBars: View {
     .fixedSize(horizontal: false, vertical: true)
   }
 `.trim();
+
+export const gold = (c: CodeCtx) => String.raw`
+import SwiftUI
+
+/// One purchase, and the layer it left in the bar. GST is paid on top of the metal, so it buys no gold.
+struct Purchase: Identifiable, Equatable {
+  let id = UUID()
+  var date: Date, rupees: Int, price: Double
+  var grams: Double { Double(rupees) / (1 + Gold.gst) / price }
+}
+
+@Observable
+final class Gold {
+  static let gst = 0.03
+  private(set) var purchases: [Purchase]
+  private(set) var step: Step = .resting
+  private(set) var amount = 0
+  let stage = StageEngine()
+
+  var grams: Double { purchases.reduce(0) { $0 + $1.grams } }
+  var adding: Double { Double(amount) / (1 + Self.gst) / price }
+  /// What it takes to fill the bar, GST in.
+  var toFill: Int { Int(((1 - grams) * price * (1 + Self.gst)).rounded(.up)) }
+  /// How full the mould is drawn, melt included. Declined gold has already drained.
+  var level: Double { step == .declined ? grams : min(1, grams + adding) }
+
+  func choose(_ rupees: Int) {
+    amount = max(0, min(rupees, toFill))
+    step = amount == 0 ? .resting : .pouring
+    stage.pour(to: Float(level))          // molten: not yours yet
+  }
+
+  func pay() {
+    step = .paying
+    stage.wait()                          // the room drops; the melt is all there is to look at
+    work = Task {
+      switch await bank.pay(amount) {
+      case .declined: step = .declined; stage.drain(to: Float(grams))   // what you owned never moves
+      case .pending: step = .pending; stage.simmer()                    // stays molten until the bank says
+      case .paid: settle()
+      }
+    }
+  }
+
+  private func settle() {
+    let before = grams, full = amount >= toFill
+    purchases.append(Purchase(date: .now, rupees: amount, price: price))
+    stage.set(tops: tops, from: before, to: min(1, grams))             // it cools, and it's yours
+    step = .set; amount = 0
+    guard full else { return }
+    work = Task {
+      try? await Task.sleep(for: .seconds(1.75))
+      stage.strike()                      // the hallmark goes in with one blow
+      try? await Task.sleep(for: .seconds(0.78))
+      step = .finished
+    }
+  }
+}
+
+/// The physical side: gold falls, fills, slops, sets and is struck. Nothing here redraws SwiftUI.
+final class StageEngine: NSObject, MTKViewDelegate {
+  func set(tops: [Float], from: Double, to: Double) {
+    aim = Float(to)
+    count = (from, to, CACurrentMediaTime() + 0.25)
+    move(\.lamp, to: 1, over: 0.9)
+    // Heat leaves from the walls inwards; the shader reads it.
+    move(\.heat, to: 0, over: reduceMotion ? 0.5 : ${c.n("cool")}, curve: Self.out) { [self] in
+      state.solid = Float(to); state.level = Float(to)
+      state.setLayers(tops)
+    }
+  }
+
+  func strike() {
+    move(\.lamp, to: 0.16, over: 0.16, curve: Self.out)
+    move(\.strike, to: 1, over: 0.07, curve: Self.out, after: 0.14) { [self] in
+      state.flash = 1; move(\.flash, to: 0, over: 0.7, curve: Self.out)
+    }
+    move(\.lift, to: 1, over: 0.95, curve: Self.back, after: 0.46)
+    move(\.spin, to: 2 * .pi - 0.30, over: 2.1, curve: { 1 - pow(1 - $0, 4) }, after: 0.52)
+  }
+
+  private func advance(_ dt: Float) {
+    // The stream: on while the melt is short of where it should be. It falls; gravity has its own curve.
+    let surface = -0.66 + 1.96 * state.level
+    let wants = aim > state.level + 0.0035 && state.heat > 0.5
+    if wants, !isFalling { isFalling = true; state.tail = 2.75; state.head = 2.75; fall = 3.5 }
+    if isFalling {
+      if state.head > surface { fall += 26 * dt; state.head = max(surface, state.head - fall * dt) }
+      else if !wants { tailFall += 26 * dt; state.tail -= tailFall * dt }
+      if state.tail <= state.head { isFalling = false }
+    }
+    // Filling follows the finger, with a little weight; draining runs out faster.
+    let filling = aim > state.level
+    let k: Float = filling ? ${c.k()} : 70, c: Float = filling ? ${c.c()} : 17
+    speed += ((aim - state.level) * k - speed * c) * dt
+    state.level = max(0, min(1, state.level + speed * dt))
+
+    // The surface tips against the hand and settles.
+    sloshSpeed += (-state.slosh * 90 - sloshSpeed * 4.2 + speed * 46 * sin(clock * 9) - lean.x * 5) * dt
+    state.slosh += sloshSpeed * dt
+  }
+}
+`;

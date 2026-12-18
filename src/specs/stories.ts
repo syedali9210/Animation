@@ -96,6 +96,29 @@ export const STORIES: Record<string, Told> = {
     ],
   },
 
+  gold: {
+    story: {
+      moment: "It’s Dhanteras. You buy ₹500 of gold on your phone, the way your mother buys a coin every year. The app says you now own 0.0380 g.",
+      world: "Anyone putting a few hundred rupees a month into digital gold. What they own is a number with four decimals, next to a chart that goes up and down.",
+      grows: "A number that small doesn’t feel like gold, so it’s easy to stop. And a payment that’s still going through looks exactly like one that’s done, so people pay twice, or think they’ve lost money.",
+      turn: "The obvious fix is a ring that fills up round the number. It’s still a number, and it still can’t tell you whether the money’s gone.",
+      day: "Every purchase pours in on top of the last one and sets, so the bar has a layer for each time you bought. Until the bank says yes it’s molten. At a gram it’s struck, and it goes in your locker.",
+      win: {
+        goal: "People who buy gold once coming back to buy it again.",
+        measure: "How many first-time buyers make a second purchase within a month, and how many bars get finished.",
+      },
+      ask: "Of the people who bought ₹500 of gold once, how many could tell you how much they own?",
+    },
+    curves: [
+      { what: "The melt rising", curve: "spring", because: "It’s heavy, so it trails your finger a little, but it stops where you stop. A bounce would show gold you haven’t picked." },
+      { what: "The stream", curve: "none", because: "It’s falling. Gravity already has a curve." },
+      { what: "Cooling", curve: "ease-out", because: "Heat goes quickly at first, then slowly, from the walls in." },
+      { what: "The hallmark", curve: "ease-out", because: "One blow. It’s in before you see it go." },
+      { what: "The bar coming out", curve: "spring", because: "It comes up a little past and settles, like anything you pick up." },
+      { what: "Off to the locker", curve: "ease-in", because: "It gathers speed as it goes, so it’s gone rather than fading." },
+    ],
+  },
+
   carnival: {
     story: {
       moment: "It’s the second week of December. You order dinner, you get a coupon you’ll never use, and you close the app.",
