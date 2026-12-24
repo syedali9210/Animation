@@ -10,13 +10,14 @@ import { SPECS, specById } from "@/specs";
 import { SHELVES, type Spec } from "@/specs/types";
 import { LivePiece } from "./Frame";
 import { Header } from "./Header";
-import { HOME, type Size } from "./home";
+import { FOOD, HOME, type Size } from "./home";
+import { FoodCard } from "@/food/FoodCard";
 
 const KINDS = ["All", ...SHELVES];
 const SIZE: Record<Size, string> = { small: "", wide: "col-span-2", tall: "row-span-2", large: "col-span-2 row-span-2", phone: "col-span-2 row-span-3 sm:col-span-1 sm:row-span-2 lg:col-span-2 lg:row-span-3", screen: "col-span-2 row-span-2 md:col-span-3" };
 const ALL = [...HOME, ...SPECS.filter((s) => !HOME.some(([id]) => id === s.id)).map((s) => [s.id, "small"] as [string, Size])].flatMap(([id, size]) => {
   const spec = specById(id);
-  return spec ? [{ spec, size }] : [];
+  return spec || id === FOOD ? [{ id, spec, size }] : [];
 });
 /** The bird, for anything SwiftUI draws. */
 const SWIFT = "M13.5 3.4c4.2 2.5 6.6 7.2 5.6 11.1l-.1.3c2.1 2.5 1.5 5.3 1.3 4.8-1.1-2.1-3.1-1.6-4.1-1.1l-.3.2c-2.1 1.1-5 1.2-7.8 0a12.6 12.6 0 0 1-5.7-4.9c.7.5 1.4.9 2.1 1.3 3 1.4 6.1 1.3 8.2 0-3-2.3-5.6-5.4-7.5-7.9-.4-.4-.7-.9-1-1.4 2.3 2.2 6 4.9 7.4 5.6-2.9-3-5.3-6.6-5.2-6.5 4.4 4.4 8.5 7 8.5 7l.4.2.2-.7c.7-2.6-.1-5.5-2-8Z";
@@ -86,7 +87,7 @@ export function Gallery() {
   const shelf = useUI((s) => s.shelf);
   const list = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const shown = ALL.filter(({ spec }) => shelf === "All" || spec.shelf === shelf);
+  const shown = ALL.filter(({ spec }) => shelf === "All" || (spec ? spec.shelf : "Mobile") === shelf);
 
   useEffect(() => {
     if (reduced) return;
@@ -108,9 +109,9 @@ export function Gallery() {
         <p role="status" className="sr-only">{shown.length} pieces</p>
         <div ref={list} className="grid auto-rows-[200px] grid-flow-dense grid-cols-2 gap-3 sm:auto-rows-[224px] sm:grid-cols-[repeat(auto-fill,minmax(190px,1fr))] sm:gap-3.5">
           <AnimatePresence initial={false} mode="popLayout">
-            {shown.map(({ spec, size }) => (
+            {shown.map(({ id, spec, size }) => (
               <motion.div
-                key={spec.id}
+                key={id}
                 layout="position"
                 className={SIZE[size]}
                 initial={{ opacity: 0, scale: 0.94 }}
@@ -118,7 +119,7 @@ export function Gallery() {
                 exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.14 } }}
                 transition={{ type: "spring", visualDuration: 0.4, bounce: 0.08 }}
               >
-                <Card spec={spec} />
+                {spec ? <Card spec={spec} /> : <FoodCard />}
               </motion.div>
             ))}
           </AnimatePresence>

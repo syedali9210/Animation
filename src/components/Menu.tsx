@@ -65,6 +65,7 @@ function Ruler() {
   const rows = useMemo<Row[]>(() => [
     { href: "/", label: "Home", on: view === "gallery" },
     ...SPECS.map((s, i) => ({ href: `/${view === "why" ? "why" : "play"}/${s.id}`, label: `${String(i + 1).padStart(2, "0")} ${s.name}`, on: s.id === id })),
+    { href: "/food", label: "Food rewind", on: view === "food" },
     { href: "/rules", label: "Rules", on: view === "rules" },
     { href: "/keyframes", label: "Keyframes", on: view === "keyframes" },
   ], [view, id]);
